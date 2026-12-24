@@ -186,7 +186,7 @@
     </div>
 
     <div class="p-3 border-t border-white/10 space-y-2 bg-navy-dark/50">
-      <button type="button" onclick="openProfileModal()" class="w-full text-start px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-between gap-2 transition cursor-pointer" title="ملفي الشخصي">
+      <button type="button" onclick="openProfile()" class="w-full text-start px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-between gap-2 transition cursor-pointer" title="ملفي الشخصي">
         <div class="flex items-center gap-2.5 min-w-0">
           <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-teal-500/30 border border-white/20 flex items-center justify-center text-white text-xs font-bold shrink-0 overflow-hidden">👤</div>
           <div class="min-w-0">
@@ -217,7 +217,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 transition">
+       <span id="cloud-status-badge" style="display:none !important;">
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="cloud-status-text">جاري الاتصال...</span>
         </span>

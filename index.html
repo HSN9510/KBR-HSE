@@ -67,6 +67,8 @@
     html[dir="rtl"] #toast-container { left: 1.25rem; }
     html[dir="ltr"] #toast-container { right: 1.25rem; }
     .blur-locked { filter: blur(6px); user-select: none; pointer-events: none; }
+    /* The camera shortcut only makes sense on touch devices; elsewhere it opens the same file picker */
+    @media (hover: hover) and (pointer: fine) { .touch-only { display: none !important; } }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -216,9 +218,12 @@
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="cloud-status-text">جاري الاتصال...</span>
         </span>
-        <span id="header-user-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-          ● Haider Sattar
-        </span>
+        <button type="button" id="header-profile-btn" onclick="openProfile()" aria-haspopup="dialog" class="flex items-center gap-2 rounded-full transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+          <span id="header-avatar" class="flex shrink-0"></span>
+          <span id="header-user-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+            ● Haider Sattar
+          </span>
+        </button>
         <button onclick="toggleLanguage()" class="text-xs font-bold px-3 py-2 rounded-xl bg-navy hover:bg-steel text-white transition flex items-center gap-1.5 shadow-sm">
           <span id="lang-label">English</span> 🌐
         </button>
@@ -616,6 +621,89 @@
     </div>
   </div>
 
+  <!-- ===================== MY PROFILE MODAL ===================== -->
+  <div id="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-title" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[110] p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-navy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="profile-title" class="text-sm font-bold" data-i18n="profileTitle">ملفي الشخصي</h3>
+        <button type="button" id="profile-close" onclick="closeProfile()" class="text-sky-200 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="profile-form" onsubmit="saveProfile(event)" novalidate class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+        <div class="flex items-center gap-4">
+          <span id="profile-avatar" class="flex shrink-0"></span>
+          <div class="min-w-0 space-y-2">
+            <div class="flex flex-wrap gap-2">
+              <label class="touch-only px-3 py-2 text-xs font-bold rounded-lg bg-navy hover:bg-steel text-white cursor-pointer transition focus-within:ring-2 focus-within:ring-teal-500">
+                📷 <span data-i18n="profileTakePhoto">التقاط صورة</span>
+                <input id="profile-photo-camera" type="file" accept="image/*" capture="user" onchange="handleProfilePhoto(event)" class="sr-only"/>
+              </label>
+              <label class="px-3 py-2 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 cursor-pointer transition focus-within:ring-2 focus-within:ring-teal-500">
+                🖼️ <span data-i18n="profileChoosePhoto">اختيار صورة</span>
+                <input id="profile-photo-file" type="file" accept="image/*" onchange="handleProfilePhoto(event)" class="sr-only"/>
+              </label>
+              <button type="button" id="profile-photo-remove" onclick="removeProfilePhoto()" class="px-3 py-2 text-xs font-bold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" data-i18n="profileRemovePhoto">إزالة الصورة</button>
+            </div>
+            <p class="text-[11px] text-slate-500" data-i18n="profilePhotoHint">يتم تصغير الصورة تلقائياً قبل الحفظ.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profile-fullName" class="block text-xs font-bold text-navy mb-1" data-i18n="colFullName">الاسم الكامل</label>
+            <input id="profile-fullName" type="text" data-admin-field class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          <div>
+            <label for="profile-employeeId" class="block text-xs font-bold text-navy mb-1" data-i18n="profileEmployeeId">الرقم الوظيفي</label>
+            <input id="profile-employeeId" type="text" list="staff-id-list" autocomplete="off" data-admin-field onchange="fillFromStaff(this.value, profileField)" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          <div>
+            <label for="profile-jobTitle" class="block text-xs font-bold text-navy mb-1" data-i18n="profileJobTitle">المسمى الوظيفي</label>
+            <input id="profile-jobTitle" type="text" data-admin-field class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          <div>
+            <label for="profile-company" class="block text-xs font-bold text-navy mb-1" data-i18n="colCompany">الشركة</label>
+            <input id="profile-company" type="text" data-admin-field class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+        </div>
+        <datalist id="staff-id-list"></datalist>
+        <p id="profile-readonly-note" class="text-[11px] text-slate-500" data-i18n="profileReadonlyNote">هذه البيانات يعدلها المسؤول فقط.</p>
+
+        <div>
+            <label for="profile-phone" class="block text-xs font-bold text-navy mb-1" data-i18n="profilePhone">رقم الهاتف</label>
+            <input id="profile-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0 rtl:text-right"/>
+          </div>
+
+        <fieldset class="pt-3 border-t border-slate-200 space-y-3">
+          <legend class="sr-only" data-i18n="profileChangePassword">تغيير كلمة المرور</legend>
+          <div>
+            <h4 class="text-xs font-extrabold text-navy" data-i18n="profileChangePassword">تغيير كلمة المرور</h4>
+            <p class="text-[11px] text-slate-500" data-i18n="profilePasswordHint">اترك الحقول فارغة إذا ما تريد تغييرها.</p>
+          </div>
+          <div>
+            <label for="profile-pass-current" class="block text-xs font-bold text-navy mb-1" data-i18n="profileCurrentPassword">كلمة المرور الحالية</label>
+            <input id="profile-pass-current" type="password" autocomplete="current-password" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profile-pass-new" class="block text-xs font-bold text-navy mb-1" data-i18n="profileNewPassword">كلمة المرور الجديدة</label>
+            <input id="profile-pass-new" type="password" autocomplete="new-password" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          <div>
+            <label for="profile-pass-confirm" class="block text-xs font-bold text-navy mb-1" data-i18n="profileConfirmPassword">تأكيد كلمة المرور</label>
+            <input id="profile-pass-confirm" type="password" autocomplete="new-password" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500 read-only:bg-slate-100 read-only:text-slate-600 read-only:focus:ring-0"/>
+          </div>
+          </div>
+        </fieldset>
+
+        <p id="profile-error" role="alert" class="hidden text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeProfile()" class="px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-i18n="profileCancel">إلغاء</button>
+          <button type="submit" id="profile-save" class="px-4 py-2 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition disabled:opacity-60">حفظ التغييرات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast-container" class="flex flex-col gap-2"></div>
 
   <script>
@@ -668,7 +756,22 @@
         medSubFitness: 'اللياقة للعمل والوضع الصحي', medSubSick: 'سجل الإجازات المرضية',
         usersHeading: 'إدارة الحسابات والصلاحيات (RBAC)',
         cloudGuideTitle: 'دليل النشر السحابي والتحديث بدون تسجيل خروج الموظفين (Netlify + Firebase)',
-        syncNowBtn: 'مزامنة فورية مع السحابة'
+        syncNowBtn: 'مزامنة فورية مع السحابة',
+        profileTitle: 'ملفي الشخصي', profileTakePhoto: 'التقاط صورة', profileChoosePhoto: 'اختيار صورة',
+        profileRemovePhoto: 'إزالة الصورة', profilePhotoHint: 'يتم تصغير الصورة تلقائياً قبل الحفظ.',
+        profileEmployeeId: 'الرقم الوظيفي', profileJobTitle: 'المسمى الوظيفي', profilePhone: 'رقم الهاتف',
+        profileReadonlyNote: 'هذه البيانات يعدلها المسؤول فقط.',
+        profileChangePassword: 'تغيير كلمة المرور', profilePasswordHint: 'اترك الحقول فارغة إذا ما تريد تغييرها.',
+        profileCurrentPassword: 'كلمة المرور الحالية', profileNewPassword: 'كلمة المرور الجديدة', profileConfirmPassword: 'تأكيد كلمة المرور',
+        profileCancel: 'إلغاء', profileSave: 'حفظ التغييرات', profileSaving: 'جاري الحفظ...', profileClose: 'إغلاق',
+        profileSaved: 'تم حفظ ملفك الشخصي', profileNoChanges: 'لا توجد تغييرات للحفظ',
+        errPhotoRead: 'تعذر فتح هذه الصورة. جرّب صورة JPG أو PNG.',
+        errNameRequired: 'الاسم الكامل مطلوب.', errPhone: 'رقم الهاتف غير صحيح. استخدم من 7 إلى 15 رقم.',
+        errPassCurrent: 'كلمة المرور الحالية غير صحيحة.', errPassShort: 'كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.',
+        errPassMatch: 'كلمتا المرور غير متطابقتين.', errIdTaken: 'هذا الرقم الوظيفي مرتبط بحساب آخر.',
+        errNotAdmin: 'هذه البيانات يعدلها المسؤول فقط.', errUserMissing: 'لم يعد هذا الحساب موجوداً. تواصل مع المسؤول.',
+        errStorageFull: 'مساحة التخزين المشتركة ممتلئة. تواصل مع المسؤول.',
+        errCloud: 'لم يتم الحفظ لعدم توفر الاتصال بالسحابة. تحقق من الإنترنت وحاول مرة أخرى.'
       },
       en: {
         loginTitle: 'HSE & Occupational Health System',
@@ -699,7 +802,22 @@
         medSubFitness: 'Fitness-for-Duty & Health Status', medSubSick: 'Sick Leave Log',
         usersHeading: 'User Accounts & Permissions (RBAC)',
         cloudGuideTitle: 'Cloud Setup Guide & Non-Disruptive Deployment (Netlify + Firebase)',
-        syncNowBtn: 'Sync with Cloud Now'
+        syncNowBtn: 'Sync with Cloud Now',
+        profileTitle: 'My Profile', profileTakePhoto: 'Take photo', profileChoosePhoto: 'Choose photo',
+        profileRemovePhoto: 'Remove photo', profilePhotoHint: 'Photos are resized automatically before saving.',
+        profileEmployeeId: 'Employee ID', profileJobTitle: 'Job Title', profilePhone: 'Phone Number',
+        profileReadonlyNote: 'Only an Admin can change these details.',
+        profileChangePassword: 'Change password', profilePasswordHint: 'Leave blank to keep your current password.',
+        profileCurrentPassword: 'Current password', profileNewPassword: 'New password', profileConfirmPassword: 'Confirm new password',
+        profileCancel: 'Cancel', profileSave: 'Save changes', profileSaving: 'Saving...', profileClose: 'Close',
+        profileSaved: 'Profile saved', profileNoChanges: 'No changes to save',
+        errPhotoRead: 'This image could not be opened. Try a JPG or PNG.',
+        errNameRequired: 'Full name is required.', errPhone: 'Phone number is not valid. Use 7 to 15 digits.',
+        errPassCurrent: 'Current password is incorrect.', errPassShort: 'New password must be at least 4 characters.',
+        errPassMatch: 'The new passwords do not match.', errIdTaken: 'This Employee ID is linked to another account.',
+        errNotAdmin: 'Only an Admin can change these details.', errUserMissing: 'This account no longer exists. Contact your Admin.',
+        errStorageFull: 'Shared storage is full. Contact your Admin.',
+        errCloud: 'Not saved: the cloud could not be reached. Check your connection and try again.'
       }
     };
 
@@ -830,11 +948,261 @@
     function logoutUser() {
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
+      closeProfile();
       document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // ===================== MY PROFILE & AVATARS =====================
+    const PHOTO_MAX_SIDE = 200;
+    const PHOTO_MAX_CHARS = 100 * 1024;
+    const PROFILE_FIELDS = ['fullName', 'employeeId', 'jobTitle', 'company', 'phone'];
+    const ADMIN_FIELDS = ['fullName', 'employeeId', 'jobTitle', 'company'];
+    let profileDraft = null;
+
+    const t = key => i18n[currentLang][key] || key;
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normId(id) { return String(id ?? '').trim().toLowerCase(); }
+
+    function findStaff(staffList, id) {
+      return normId(id) ? staffList.find(s => normId(s.id) === normId(id)) : undefined;
+    }
+
+    function initialsOf(name) {
+      const words = String(name || '').replace(/\(.*?\)/g, ' ').split(/\s+/).filter(Boolean);
+      // The zero-width non-joiner keeps two Arabic initials from fusing into one shape
+      return words.slice(0, 2).map(w => Array.from(w)[0].toUpperCase()).join('\u200c') || '?';
+    }
+
+    function avatarHTML(name, photo, size = 'w-9 h-9 text-xs') {
+      const base = `${size} rounded-full shrink-0 border border-teal-200`;
+      if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo || '')) {
+        return `<img src="${photo}" alt="" class="${base} object-cover bg-slate-100"/>`;
+      }
+      return `<span aria-hidden="true" class="${base} inline-flex items-center justify-center font-bold bg-teal-50 text-teal-800">${escapeHtml(initialsOf(name))}</span>`;
+    }
+
+    function staffPhoto(staffId) {
+      const owner = state.users.find(u => normId(u.employeeId) && normId(u.employeeId) === normId(staffId));
+      return owner ? owner.photo : '';
+    }
+
+    // A linked staff record is what the directory shows, so it wins over the copy on the account
+    function profileOf(user, staffList) {
+      const s = findStaff(staffList, user.employeeId) || {};
+      return {
+        fullName: user.fullName || '', employeeId: user.employeeId || '',
+        jobTitle: s.role || user.jobTitle || '', company: s.company || user.company || '',
+        phone: s.phone || user.phone || ''
+      };
+    }
+
+    // Returns new users/staff lists with `changes` on the account, mirrored to its linked staff record
+    function withProfileChanges(users, staffList, username, changes) {
+      const user = users.find(u => u.username === username);
+      if (!user) throw new Error('errUserMissing');
+      if (changes.employeeId && users.some(u => u.username !== username && normId(u.employeeId) === normId(changes.employeeId))) {
+        throw new Error('errIdTaken');
+      }
+      const updated = { ...user, ...profileOf(user, staffList), ...changes };
+      const linked = findStaff(staffList, updated.employeeId);
+      if (linked) updated.employeeId = linked.id;
+      const mirror = {};
+      [['jobTitle', 'role'], ['company', 'company'], ['phone', 'phone']].forEach(([from, to]) => {
+        if (from in changes) mirror[to] = changes[from];
+      });
+      return {
+        users: users.map(u => u === user ? updated : u),
+        staff: staffList.map(s => s === linked ? { ...s, ...mirror } : s)
+      };
+    }
+
+    function fillFromStaff(id, getField) {
+      const s = findStaff(state.staff, id);
+      if (!s) return;
+      getField('jobTitle').value = s.role || '';
+      getField('company').value = s.company || '';
+      getField('phone').value = s.phone || '';
+    }
+
+    function renderStaffIdList() {
+      document.getElementById('staff-id-list').innerHTML = state.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+    }
+
+    // Accepts Arabic-Indic digits; returns null when the number is not valid
+    function normalizePhone(v) {
+      const phone = String(v || '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0).trim();
+      const digits = phone.replace(/\D/g, '').length;
+      return phone === '' || (/^\+?[\d\s()-]+$/.test(phone) && digits >= 7 && digits <= 15) ? phone : null;
+    }
+
+    function profileField(name) { return document.getElementById(`profile-${name}`); }
+
+    function renderHeaderAvatar() {
+      document.getElementById('header-avatar').innerHTML = avatarHTML(currentUser.fullName, currentUser.photo);
+      const btn = document.getElementById('header-profile-btn');
+      btn.title = t('profileTitle');
+      btn.setAttribute('aria-label', `${t('profileTitle')} - ${currentUser.fullName}`);
+    }
+
+    function renderProfilePhoto() {
+      document.getElementById('profile-avatar').innerHTML = avatarHTML(currentUser.fullName, profileDraft.photo, 'w-20 h-20 text-2xl');
+      document.getElementById('profile-photo-remove').classList.toggle('hidden', !profileDraft.photo);
+    }
+
+    function showProfileError(key) {
+      const el = document.getElementById('profile-error');
+      el.textContent = key ? t(key) : '';
+      el.classList.toggle('hidden', !key);
+      if (key) el.scrollIntoView({ block: 'nearest' });
+    }
+
+    function setProfileSaving(saving) {
+      const btn = document.getElementById('profile-save');
+      btn.disabled = saving;
+      btn.textContent = t(saving ? 'profileSaving' : 'profileSave');
+    }
+
+    function openProfile() {
+      if (!currentUser) return;
+      const original = profileOf(currentUser, state.staff);
+      profileDraft = { username: currentUser.username, original, originalPhoto: currentUser.photo || '', photo: currentUser.photo || '' };
+      const isAdmin = hasPerm('admin');
+      document.getElementById('profile-form').reset();
+      PROFILE_FIELDS.forEach(f => { profileField(f).value = original[f]; });
+      document.querySelectorAll('#profile-form [data-admin-field]').forEach(el => {
+        el.readOnly = !isAdmin;
+        el.placeholder = isAdmin ? '' : '—';
+      });
+      document.getElementById('profile-readonly-note').classList.toggle('hidden', isAdmin);
+      document.getElementById('profile-close').setAttribute('aria-label', t('profileClose'));
+      renderStaffIdList();
+      renderProfilePhoto();
+      showProfileError(null);
+      setProfileSaving(false);
+      document.getElementById('profile-overlay').classList.replace('hidden', 'flex');
+      document.getElementById('profile-close').focus();
+    }
+
+    function closeProfile() {
+      if (!profileDraft) return;
+      profileDraft = null;
+      document.getElementById('profile-form').reset();
+      document.getElementById('profile-overlay').classList.replace('flex', 'hidden');
+      document.getElementById('header-profile-btn').focus();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfile(); });
+
+    async function compressPhoto(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (!img.naturalWidth || !img.naturalHeight) throw new Error('empty image');
+        const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; // JPEG has no transparency; without this, clear areas turn black
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let quality = 0.7;
+        let data = canvas.toDataURL('image/jpeg', quality);
+        while (data.length >= PHOTO_MAX_CHARS && quality > 0.2) {
+          quality -= 0.1;
+          data = canvas.toDataURL('image/jpeg', quality);
+        }
+        return data;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function handleProfilePhoto(e) {
+      const file = e.target.files[0];
+      e.target.value = ''; // lets the same file be picked again
+      const draft = profileDraft;
+      if (!file || !draft) return;
+      try {
+        const photo = await compressPhoto(file);
+        if (profileDraft !== draft) return;
+        draft.photo = photo;
+        showProfileError(null);
+        renderProfilePhoto();
+      } catch {
+        if (profileDraft === draft) showProfileError('errPhotoRead');
+      }
+    }
+
+    function removeProfilePhoto() {
+      profileDraft.photo = '';
+      renderProfilePhoto();
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const draft = profileDraft;
+      if (!draft || document.getElementById('profile-save').disabled) return;
+      const values = {};
+      PROFILE_FIELDS.forEach(f => { values[f] = profileField(f).value.trim(); });
+      const pass = { current: profileField('pass-current').value, next: profileField('pass-new').value, confirm: profileField('pass-confirm').value };
+
+      // Send only what was edited, so an open form never overwrites newer values from another device
+      const idChanged = values.employeeId !== draft.original.employeeId;
+      const changes = {};
+      PROFILE_FIELDS.forEach(f => {
+        if (values[f] !== draft.original[f] || (idChanged && f !== 'fullName')) changes[f] = values[f];
+      });
+      if (draft.photo !== draft.originalPhoto) changes.photo = draft.photo;
+
+      if ('fullName' in changes && !changes.fullName) return showProfileError('errNameRequired');
+      if ('phone' in changes) {
+        changes.phone = normalizePhone(changes.phone);
+        if (changes.phone === null) return showProfileError('errPhone');
+      }
+      const changingPassword = Boolean(pass.current || pass.next || pass.confirm);
+      if (changingPassword) {
+        if (pass.next.trim().length < 4) return showProfileError('errPassShort');
+        if (pass.next !== pass.confirm) return showProfileError('errPassMatch');
+        changes.password = pass.next;
+      }
+      if (!Object.keys(changes).length) {
+        closeProfile();
+        return showToast(t('profileNoChanges'), 'info');
+      }
+
+      showProfileError(null);
+      setProfileSaving(true);
+      try {
+        if (!window.updateCloudState || !navigator.onLine) throw new Error('errCloud');
+        const saved = await window.updateCloudState(latest => {
+          const me = latest.users.find(u => u.username === draft.username);
+          if (!me) throw new Error('errUserMissing');
+          if (changingPassword && me.password !== pass.current) throw new Error('errPassCurrent');
+          if (!(me.perms && me.perms.admin) && ADMIN_FIELDS.some(f => f in changes)) throw new Error('errNotAdmin');
+          return withProfileChanges(latest.users, latest.staff, draft.username, changes);
+        });
+        window.applyCloudState(saved);
+        if (profileDraft === draft) closeProfile();
+        showToast(t('profileSaved'), 'success');
+      } catch (err) {
+        const key = /^err[A-Z]/.test(err.message) ? err.message : 'errCloud';
+        if (key === 'errCloud') console.error('Profile save failed:', err);
+        if (profileDraft === draft) { setProfileSaving(false); showProfileError(key); }
+        else showToast(t(key), 'error');
+      }
     }
 
     function applyUserPermissionsUI() {
       if (!currentUser) return;
+      renderHeaderAvatar();
       document.getElementById('sidebar-user-name').textContent = currentUser.fullName;
       document.getElementById('sidebar-user-role').textContent = currentUser.role;
       document.getElementById('header-user-badge').textContent = `● ${currentUser.fullName}`;
@@ -963,6 +1331,7 @@
 
     function renderAll() {
       if (!currentUser) return;
+      renderHeaderAvatar();
       renderDashboard(); renderStaff(); renderEquipment(); renderPPE();
       renderObservations(); renderTBT(); renderMedical(); renderUsers();
       document.getElementById('sys-schema-ver').textContent = `${state.schemaVersion}.1`;
@@ -1049,7 +1418,8 @@
       const rows = state.staff.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
       document.getElementById('tbody-staff').innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-bold text-navy">${r.id}</td><td class="px-4 py-3 font-semibold">${r.name}</td>
+          <td class="px-4 py-3 font-bold text-navy whitespace-nowrap">${r.id}</td>
+          <td class="px-4 py-3 font-semibold"><div class="flex items-center gap-2.5">${avatarHTML(r.name, staffPhoto(r.id))}<span>${r.name}</span></div></td>
           <td class="px-4 py-3 text-slate-600">${r.role}</td><td class="px-4 py-3 text-slate-600">${r.company}</td>
           <td class="px-4 py-3 text-slate-600" dir="ltr">${r.phone}</td><td class="px-4 py-3 text-slate-600">${r.area}</td>
           <td class="px-4 py-3">${badge(r.status)}</td>
@@ -1231,10 +1601,19 @@
       const cls = 'w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500';
       const lbl = 'block text-xs font-bold text-navy mb-1';
       const checkboxes = PERM_LIST.map(p => `<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold"><input type="checkbox" name="perm_${p.key}" ${(existing ? Boolean(existing.perms && existing.perms[p.key]) : p.key === 'dashboard') ? 'checked' : ''} class="w-4 h-4 accent-teal-600 rounded"/><span>${currentLang === 'ar' ? p.ar : p.en}</span></label>`).join('');
+      const profile = existing ? profileOf(existing, state.staff) : {};
+      const profileInput = (name, label, attrs = '') => `<div><label class="${lbl}">${t(label)}</label><input name="${name}" value="${escapeHtml(profile[name])}" ${attrs} class="${cls} rtl:text-right"></div>`;
+      renderStaffIdList();
       document.getElementById('modal-title').textContent = existing ? 'تعديل حساب وصلاحيات' : 'إضافة حساب موظف جديد';
       document.getElementById('modal-form').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="${lbl}">الاسم الكامل</label><input required name="fullName" value="${existing ? existing.fullName : ''}" class="${cls}"></div><div><label class="${lbl}">الدور الوظيفي</label><input required name="role" value="${existing ? existing.role : 'HSE Staff'}" class="${cls}"></div></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="${lbl}">اسم المستخدم</label><input required name="username" ${existing ? 'readonly' : ''} value="${existing ? existing.username : ''}" class="${cls} ${existing ? 'bg-slate-100' : ''}"></div><div><label class="${lbl}">كلمة المرور</label><input required name="password" value="${existing ? existing.password : ''}" class="${cls}"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${profileInput('employeeId', 'profileEmployeeId', 'list="staff-id-list" autocomplete="off" onchange="fillFromStaff(this.value, n => this.form.elements[n])"')}
+          ${profileInput('jobTitle', 'profileJobTitle')}
+          ${profileInput('company', 'colCompany')}
+          ${profileInput('phone', 'profilePhone', 'type="tel" dir="ltr"')}
+        </div>
         <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer text-xs font-bold text-emerald-900"><input type="checkbox" name="canEdit" ${!existing || existing.canEdit ? 'checked' : ''} class="w-4 h-4 accent-emerald-600"/><span>صلاحية الإضافة والتعديل والحذف</span></label>
         <div class="grid grid-cols-2 gap-2">${checkboxes}</div>
         <div class="flex justify-end gap-2 pt-3 border-t"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-teal-600 text-white">Save User</button></div>
@@ -1288,14 +1667,21 @@
         const perms = {};
         PERM_LIST.forEach(p => { perms[p.key] = fd.get(`perm_${p.key}`) === 'on'; });
         const userObj = { username: uname, password: String(fd.get('password')), fullName: String(fd.get('fullName')).trim(), role: String(fd.get('role')).trim(), canEdit: fd.get('canEdit') === 'on', perms };
+        const details = {};
+        ['employeeId', 'jobTitle', 'company', 'phone'].forEach(f => { details[f] = String(fd.get(f)).trim(); });
+        details.phone = normalizePhone(details.phone);
+        if (details.phone === null) { showToast(t('errPhone'), 'error'); return; }
+        let users;
         if (editingUsername) {
-          const idx = state.users.findIndex(u => u.username === editingUsername);
-          if (idx > -1) state.users[idx] = userObj;
-          if (currentUser && currentUser.username === editingUsername) currentUser = userObj;
+          // Merge so the employee's own photo survives an admin edit
+          users = state.users.map(u => u.username === editingUsername ? { ...u, ...userObj } : u);
         } else {
           if (state.users.some(u => u.username === uname)) { showToast('اسم المستخدم موجود مسبقاً!', 'error'); return; }
-          state.users.push(userObj);
+          users = [...state.users, userObj];
         }
+        try { Object.assign(state, withProfileChanges(users, state.staff, uname, details)); }
+        catch (err) { showToast(t(err.message), 'error'); return; }
+        if (currentUser) currentUser = state.users.find(u => u.username === currentUser.username) || currentUser;
         saveDB(); applyUserPermissionsUI(); closeModal(); showToast('تم حفظ الحساب بنجاح!', 'success'); return;
       }
       const obj = {};
@@ -1375,7 +1761,7 @@
   <!-- ===================== FIREBASE REAL-TIME CLOUD SYNC MODULE (KBR-HSE) ===================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD2bpfLI6uLWkEdxKiwM_htKSpWzjAzG6Y",
@@ -1387,6 +1773,8 @@
       measurementId: "G-6PK6C0JD3H"
     };
 
+    // Firestore rejects documents over 1 MiB; stop short of it so other modules can still save
+    const MAX_DOC_BYTES = 1000000;
     let isRemoteUpdate = false;
 
     try {
@@ -1430,6 +1818,20 @@
           console.error('Push to cloud failed:', err);
           window.setCloudStatus('offline');
         }
+      };
+
+      // Applies `change` to the latest cloud copy, so edits made on other devices are kept.
+      // Rejects if the write does not reach the cloud.
+      window.updateCloudState = function(change) {
+        return runTransaction(db, async (tx) => {
+          const snap = await tx.get(docRef);
+          const latest = { ...state, ...(snap.exists() ? snap.data() : {}) };
+          const next = { ...latest, ...change(latest), updatedAt: new Date().toISOString() };
+          const size = value => new TextEncoder().encode(JSON.stringify(value)).length;
+          if (size(next) > MAX_DOC_BYTES && size(next) > size(latest)) throw new Error('errStorageFull');
+          tx.set(docRef, next);
+          return next;
+        });
       };
     } catch (e) {
       console.warn('Firebase init failed:', e);

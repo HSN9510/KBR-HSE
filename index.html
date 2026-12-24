@@ -1208,8 +1208,12 @@ const sideAv = document.getElementById('sidebar-user-avatar'); if (sideAv) sideA
       renderHeaderAvatar();
       document.getElementById('sidebar-user-name').textContent = currentUser.fullName;
       document.getElementById('sidebar-user-role').textContent = currentUser.role;
-      const _sa = document.getElementById('sidebar-user-avatar'); if (_sa) _sa.innerHTML = currentUser.photo ? `<img src="${currentUser.photo}" class="w-full h-full object-cover" alt="">` : '👤';
-      document.getElementById('header-user-badge').textContent = `● ${currentUser.fullName}`;
+const _sa = document.getElementById('sidebar-user-avatar');
+if (_sa) {
+  const _u = (typeof state !== 'undefined' && state.users) ? state.users.find(x => x.username === currentUser.username) : null;
+  const _ph = currentUser.photo || (_u && _u.photo) || '';
+  _sa.innerHTML = _ph ? `<img src="${_ph}" class="w-full h-full object-cover rounded-full" alt="">` : '👤';
+}      document.getElementById('header-user-badge').textContent = `● ${currentUser.fullName}`;
 
       document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
         const perm = btn.getAttribute('data-perm');

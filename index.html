@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KBR HSE" />
+  <title>KBR HSE & Occupational Health Support – Enterprise Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F2942;
+      --navy-dark: #0A1C2E;
+      --teal: #0D9488;
+      --steel: #1E4E79;
+      --bg-app: #F1F5F9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      color: #0F172A;
+    }
+    html[lang="en"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .bg-navy { background-color: var(--navy); }
+    .bg-navy-dark { background-color: var(--navy-dark); }
+    .text-navy { color: var(--navy); }
+    .bg-steel { background-color: var(--steel); }
+    .bg-teal-corp { background-color: var(--teal); }
+    .border-navy { border-color: var(--navy); }
+
+    #sidebar {
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (max-width: 1023px) {
+      html[dir="rtl"] #sidebar.sidebar-closed { transform: translateX(100%); }
+      html[dir="ltr"] #sidebar.sidebar-closed { transform: translateX(-100%); }
+      #sidebar.sidebar-open { transform: translateX(0) !important; }
+    }
+    @media (min-width: 1024px) {
+      #sidebar { transform: translateX(0) !important; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #toast-container { position: fixed; bottom: 1.25rem; z-index: 150; }
+    html[dir="rtl"] #toast-container { left: 1.25rem; }
+    html[dir="ltr"] #toast-container { right: 1.25rem; }
+    .blur-locked { filter: blur(6px); user-select: none; pointer-events: none; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F1F5F9]">
+
+  <!-- ===================== PER-USER LOGIN SCREEN ===================== -->
+  <div id="login-screen" class="fixed inset-0 z-[120] bg-gradient-to-br from-[#0A1C2E] via-[#0F2942] to-[#0D9488] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden fade-in border border-white/20 my-auto">
+      <div class="p-6 sm:p-8 text-center border-b border-slate-100 bg-slate-50/70">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0F2942] to-[#0D9488] flex items-center justify-center shadow-lg mb-4">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-navy" data-i18n="loginTitle">نظام السلامة والصحة المهنية</h1>
+        <p class="text-xs text-slate-500 mt-1" data-i18n="loginSubtitle">KBR Basra Enterprise Edition | Cloud Sync Edition</p>
+        <div class="mt-3 flex justify-center">
+          <button type="button" onclick="toggleLanguage()" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-navy transition shadow-sm">
+            <span id="login-lang-label">English</span> 🌐
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="usernameLabel">اسم المستخدم (Username)</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="haider"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm bg-slate-50 focus:bg-white transition"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="passwordLabel">كلمة المرور (Password)</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm bg-slate-50 focus:bg-white transition"/>
+        </div>
+        <p id="login-error" class="text-xs text-rose-600 font-bold hidden bg-rose-50 border border-rose-200 rounded-lg px-3 py-2" data-i18n="loginError">اسم المستخدم أو كلمة المرور غير صحيحة!</p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-steel text-white font-bold text-sm shadow-lg transition active:scale-[0.99]" data-i18n="loginBtn">
+          تسجيل الدخول إلى النظام
+        </button>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-[11px] font-bold text-slate-500 mb-2 text-center" data-i18n="demoAccountsTitle">حسابات تجريبية جاهزة (اضغط للتعبئة السريعة):</div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <button type="button" onclick="quickFill('haider','1234')" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold transition text-center">
+              haider / 1234<br><span class="text-[10px] font-normal">Admin</span>
+            </button>
+            <button type="button" onclick="quickFill('ali','1111')" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-bold transition text-center">
+              ali / 1111<br><span class="text-[10px] font-normal">HSE Officer</span>
+            </button>
+            <button type="button" onclick="quickFill('miqdad','2222')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold transition text-center">
+              miqdad / 2222<br><span class="text-[10px] font-normal">Viewer</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MOBILE SIDEBAR BACKDROP ===================== -->
+  <div id="sidebar-backdrop" onclick="closeSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- ===================== RESPONSIVE SIDEBAR DRAWER ===================== -->
+  <aside id="sidebar" class="sidebar-closed fixed lg:sticky top-0 start-0 h-screen w-72 lg:w-64 bg-navy text-white flex flex-col justify-between z-50 shrink-0 shadow-2xl lg:shadow-none no-print">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-sky-600 flex items-center justify-center shrink-0 shadow">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold truncate">KBR HSE Enterprise</h2>
+            <p class="text-[11px] text-teal-200 truncate">Basra Cloud v3.1</p>
+          </div>
+        </div>
+        <button onclick="closeSidebar()" aria-label="Close Sidebar" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="p-3 space-y-1 flex-1" id="sidebar-nav">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" data-perm="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>📊</span><span data-i18n="tabDashboard" class="truncate">لوحة التحكم الشاملة</span>
+        </button>
+        <button onclick="switchTab('staff')" data-tab="staff" data-perm="staff" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>👥</span><span data-i18n="tabStaff" class="truncate">إدارة الكوادر</span>
+        </button>
+        <button onclick="switchTab('equipment')" data-tab="equipment" data-perm="equipment" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🧯</span><span data-i18n="tabEquipment" class="truncate">المعدات والطوارئ</span>
+        </button>
+        <button onclick="switchTab('ppe')" data-tab="ppe" data-perm="ppe" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🦺</span><span data-i18n="tabPpe" class="truncate">مخزون وصرف الـ PPE</span>
+        </button>
+        <button onclick="switchTab('observations')" data-tab="observations" data-perm="observations" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>⚠️</span><span data-i18n="tabObs" class="truncate">الملاحظات والحوادث الوشيكة</span>
+        </button>
+        <button onclick="switchTab('tbt')" data-tab="tbt" data-perm="tbt" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>📋</span><span data-i18n="tabTbt" class="truncate">التعريف والحديث الصباحي</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-white/10 space-y-1">
+          <button onclick="switchTab('medical')" data-tab="medical" data-perm="medical" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span class="flex items-center gap-3 truncate"><span>🩺</span><span data-i18n="tabMedical" class="truncate">القسم الطبي السري</span></span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/80 text-white">🔒</span>
+          </button>
+          <button onclick="switchTab('users')" data-tab="users" data-perm="admin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>🛡️</span><span data-i18n="tabUsers" class="truncate">إدارة الحسابات والصلاحيات</span>
+          </button>
+          <button onclick="switchTab('settings')" data-tab="settings" data-perm="admin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>⚙️</span><span data-i18n="tabSettings" class="truncate">إعدادات المسؤول</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-white/10 space-y-2 bg-navy-dark/50">
+      <div class="px-3 py-2.5 rounded-xl bg-white/10 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-teal-200 text-[10px] font-bold" data-i18n="currentRoleLabel">الحساب النشط</div>
+          <div id="sidebar-user-name" class="font-bold text-white text-xs truncate">Haider Sattar</div>
+          <div id="sidebar-user-role" class="text-[10px] text-sky-200 truncate">Admin</div>
+        </div>
+        <span id="sidebar-user-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      </div>
+      <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold transition shadow">
+        <span>🚪</span><span data-i18n="logoutBtn">تسجيل الخروج</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT AREA ===================== -->
+  <div class="flex-1 flex flex-col min-w-0 w-full">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 no-print shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebar()" aria-label="Open Menu" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy shrink-0 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="page-heading" class="text-sm sm:text-lg font-extrabold text-navy truncate">لوحة التحكم الشاملة</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">KBR Basra | Junior HSE Assistant (Occupational Health Support)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 transition">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-status-text">جاري الاتصال...</span>
+        </span>
+        <span id="header-user-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+          ● Haider Sattar
+        </span>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-3 py-2 rounded-xl bg-navy hover:bg-steel text-white transition flex items-center gap-1.5 shadow-sm">
+          <span id="lang-label">English</span> 🌐
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-3 sm:p-6 max-w-7xl w-full mx-auto space-y-5">
+
+      <!-- ============== 1. DASHBOARD VIEW ============== -->
+      <section id="view-dashboard" class="tab-view fade-in space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500" data-i18n="kpiStaff">إجمالي الكوادر</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="kpi-staff-total" class="text-2xl sm:text-3xl font-extrabold text-navy">0</span>
+              <span class="text-[11px] text-slate-400" data-i18n="unitPerson">موظف</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-700" data-i18n="kpiStretchers">السديات الشغالة</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="kpi-stretchers" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0/0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-700" data-i18n="kpiExtinguishers">طفايات منتهية/مستهلكة</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="kpi-ext-alert" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+            <div class="text-[11px] font-bold text-amber-700" data-i18n="kpiPpeAlert">نقص مخزون الـ PPE</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="kpi-ppe-low" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-700" data-i18n="kpiObsOpen">ملاحظات مفتوحة</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="kpi-obs-open" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-200 relative overflow-hidden">
+            <div id="confidential-kpi-content">
+              <div class="text-[11px] font-bold text-teal-700" data-i18n="kpiMedConf">سرّي: إجازات مرضية</div>
+              <div class="mt-1.5 flex items-baseline gap-1.5">
+                <span id="kpi-sick-leaves" class="text-2xl sm:text-3xl font-extrabold text-teal-700">0</span>
+              </div>
+            </div>
+            <div id="confidential-kpi-lock" class="hidden absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center text-white text-center p-2">
+              <span class="text-base">🔒</span>
+              <span class="text-[10px] font-bold" data-i18n="restrictedShort">مقفول بصلاحية</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <h3 class="text-sm font-bold text-navy mb-3" data-i18n="chartEquipTitle">جاهزية المعدات والطوارئ</h3>
+            <div class="relative h-56"><canvas id="chartEquip"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <h3 class="text-sm font-bold text-navy mb-3" data-i18n="chartPpeTitle">حالة صرف الـ PPE للكوادر</h3>
+            <div class="relative h-56"><canvas id="chartPpe"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+            <h3 class="text-sm font-bold text-navy mb-3" data-i18n="chartObsTitle">الملاحظات حسب الحالة</h3>
+            <div class="relative h-56"><canvas id="chartObs"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 2. STAFF DIRECTORY ============== -->
+      <section id="view-staff" class="tab-view hidden fade-in space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-extrabold text-navy" data-i18n="staffHeading">سجل الكوادر والموظفين</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="search-staff" oninput="renderStaff()" data-i18n-placeholder="searchPh" placeholder="بحث..." class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none"/>
+              <button onclick="exportCSV('staff')" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">📥 CSV/Excel</button>
+              <button onclick="openModal('staff')" class="edit-only-btn text-xs font-bold px-3.5 py-2 rounded-lg bg-navy hover:bg-steel text-white">+ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[680px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start">ID</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colName">الاسم الكامل</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colRole">المسمى الوظيفي</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colCompany">الشركة</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colPhone">الهاتف</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colArea">الموقع</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colStatus">الحالة</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-staff" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 3. EQUIPMENT & EMERGENCY ============== -->
+      <section id="view-equipment" class="tab-view hidden fade-in space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="equip-summary-cards"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setEquipFilter('ALL')" data-eqf="ALL" class="eq-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white" data-i18n="filterAll">الكل</button>
+              <button onclick="setEquipFilter('Stretcher')" data-eqf="Stretcher" class="eq-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-i18n="eqStretcher">السديات</button>
+              <button onclick="setEquipFilter('Extinguisher')" data-eqf="Extinguisher" class="eq-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-i18n="eqExt">طفايات الحريق</button>
+              <button onclick="setEquipFilter('FirstAid')" data-eqf="FirstAid" class="eq-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-i18n="eqFirstAid">الإسعاف وغسل العيون</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('equipment')" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">📥 CSV/Excel</button>
+              <button onclick="openModal('equipment')" class="edit-only-btn text-xs font-bold px-3.5 py-2 rounded-lg bg-navy hover:bg-steel text-white">+ <span data-i18n="addEquipBtn">إضافة معدة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[700px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start">Asset ID</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colCategory">الفئة</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colDetails">النوع / الحجم</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colLocation">الموقع</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colStatus">الحالة</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colLastCheck">آخر فحص</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colExpiry">الانتهاء</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-equipment" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 4. PPE STOCK & ALLOCATION MATRIX ============== -->
+      <section id="view-ppe" class="tab-view hidden fade-in space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3" id="ppe-stock-cards"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-navy" data-i18n="ppeMatrixTitle">جدول استلام الكوادر للـ PPE</h2>
+              <p class="text-[11px] text-slate-500" data-i18n="ppeMatrixSub">منو استلم ومنو ما استلم — الخصم تلقائي من المخزون.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-filter-missing-ppe" onclick="toggleMissingPpeFilter()" class="text-xs font-bold px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
+                🔍 <span data-i18n="filterMissingPpe">الناقصين فقط</span>
+              </button>
+              <button onclick="exportPpeMatrixCSV()" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">📥 CSV/Excel</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[660px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start">ID</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colName">الاسم</th>
+                  <th class="px-2 py-3 text-center">🧤 <span data-i18n="ppeGloves">كفوف</span></th>
+                  <th class="px-2 py-3 text-center">🥽 <span data-i18n="ppeGlasses">نظارات</span></th>
+                  <th class="px-2 py-3 text-center">⛑️ <span data-i18n="ppeHelmet">خوذة</span></th>
+                  <th class="px-2 py-3 text-center">🥾 <span data-i18n="ppeBoots">حذاء</span></th>
+                  <th class="px-2 py-3 text-center">🦺 <span data-i18n="ppeVest">سترة</span></th>
+                  <th class="px-2 py-3 text-center">🎧 <span data-i18n="ppeEar">سدادات</span></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ppe-matrix" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 5. OBSERVATIONS & NEAR MISS ============== -->
+      <section id="view-observations" class="tab-view hidden fade-in space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-extrabold text-navy" data-i18n="tabObs">الملاحظات والحوادث الوشيكة</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="search-obs" oninput="renderObservations()" data-i18n-placeholder="searchPh" placeholder="بحث..." class="text-sm px-3 py-1.5 rounded-lg border border-slate-300"/>
+              <button onclick="exportCSV('observations')" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">📥 CSV/Excel</button>
+              <button onclick="openModal('observations')" class="edit-only-btn text-xs font-bold px-3.5 py-2 rounded-lg bg-navy hover:bg-steel text-white">+ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[680px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start" data-i18n="colDate">التاريخ</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colLocation">الموقع</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colType">النوع</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colDesc">الوصف</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colAction">الإجراء التصحيحي</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colStatus">الحالة</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-observations" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 6. INDUCTION & TBT LOGS ============== -->
+      <section id="view-tbt" class="tab-view hidden fade-in space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-navy" data-i18n="tabTbt">التعريف والحديث الصباحي (TBT)</h2>
+              <p class="text-xs text-teal-700 font-bold" id="tbt-total-banner">إجمالي الحضور: 0</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCSV('tbt')" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">📥 CSV/Excel</button>
+              <button onclick="openModal('tbt')" class="edit-only-btn text-xs font-bold px-3.5 py-2 rounded-lg bg-navy hover:bg-steel text-white">+ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[650px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start" data-i18n="colDate">التاريخ</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colType">النوع</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colTopic">الموضوع</th>
+                  <th class="px-4 py-3 text-center" data-i18n="colAttendees">الحضور</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colPresenter">المحاضر</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colLocation">الموقع</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tbt" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 7. CONFIDENTIAL MEDICAL & SICK LEAVE ============== -->
+      <section id="view-medical" class="tab-view hidden fade-in space-y-4">
+        <div class="bg-rose-50 border-s-4 border-rose-600 rounded-xl p-4 flex items-center gap-3 text-rose-900 text-xs sm:text-sm font-semibold">
+          <span class="text-xl">🔒</span>
+          <span data-i18n="medConfidentialBanner">قسم سري خاص بالمخولين فقط (KBR Strict Medical Confidentiality).</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchMedSubTab('fitness')" id="med-sub-fitness" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white">🩺 <span data-i18n="medSubFitness">اللياقة للعمل والوضع الصحي</span></button>
+          <button onclick="switchMedSubTab('sick')" id="med-sub-sick" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-navy border border-slate-300">🏥 <span data-i18n="medSubSick">سجل الإجازات المرضية</span></button>
+        </div>
+
+        <div id="med-panel-fitness" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-navy" data-i18n="medSubFitness">اللياقة للعمل والوضع الصحي</h3>
+            <div class="flex gap-2">
+              <button onclick="exportCSV('medical')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border">📥 CSV</button>
+              <button onclick="openModal('medical')" class="edit-only-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-navy text-white">+ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[650px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start">ID</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colName">الاسم</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colExamDate">تاريخ الفحص</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colExpiry">الانتهاء</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colStatus">الحالة</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colNotes">ملاحظات سرية</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-medical" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="med-panel-sick" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-navy" data-i18n="medSubSick">سجل الإجازات المرضية</h3>
+            <div class="flex gap-2">
+              <button onclick="exportCSV('sickLeaves')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy border">📥 CSV</button>
+              <button onclick="openModal('sickLeaves')" class="edit-only-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-navy text-white">+ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[650px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start">ID</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colName">الاسم</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colStartDate">من تاريخ</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colEndDate">إلى تاريخ</th>
+                  <th class="px-4 py-3 text-center" data-i18n="colTotalDays">الأيام</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colApprovedBy">اعتماد</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colNotes">ملاحظة سرية</th>
+                  <th class="px-4 py-3 text-center edit-col" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-sick" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 8. USER ACCOUNTS & GRANULAR PERMISSIONS ============== -->
+      <section id="view-users" class="tab-view hidden fade-in space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-navy" data-i18n="usersHeading">إدارة الحسابات والصلاحيات (RBAC)</h2>
+              <p class="text-xs text-slate-500">تحكم بكل موظف: شنو الأقسام الي يشوفها وهل يكدر يضيف/يعدل لو فقط يشاهد.</p>
+            </div>
+            <button onclick="openUserModal()" class="text-xs font-bold px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow">
+              + إضافة حساب موظف جديد
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse min-w-[780px]">
+              <thead class="bg-slate-50 text-navy text-xs uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-start" data-i18n="colFullName">الاسم الكامل</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colUsername">اسم المستخدم</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colRole">الدور</th>
+                  <th class="px-4 py-3 text-center" data-i18n="colCanEdit">إضافة/تعديل</th>
+                  <th class="px-4 py-3 text-start" data-i18n="colPermissions">الأقسام المسموحة</th>
+                  <th class="px-4 py-3 text-center" data-i18n="colActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-users" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== 9. ADMIN SETTINGS ============== -->
+      <section id="view-settings" class="tab-view hidden fade-in space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base font-extrabold text-navy">🔑 تحديث كلمة مرور حسابي</h3>
+            <input id="my-new-pass-input" type="password" placeholder="New Password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+            <button onclick="changeMyPassword()" class="px-4 py-2 rounded-xl bg-navy hover:bg-steel text-white text-sm font-bold">حفظ</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base font-extrabold text-navy">💾 نسخ احتياطي واستعادة البيانات</h3>
+            <p class="text-xs text-slate-500">النظام يحفظ جلسة الموظفين منفصلة عن قاعدة البيانات، لذلك أي تحديث ما يطلعهم من حساباتهم.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportFullBackup()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📤 تصدير نسخة (JSON)</button>
+              <label class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                📥 استعادة نسخة (JSON)
+                <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden"/>
+              </label>
+              <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🔄 إعادة ضبط البيانات</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 md:col-span-2">
+            <h3 class="text-sm font-extrabold text-navy mb-2">ℹ️ معلومات النظام والسحابة</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border"><strong>Firebase Project:</strong><br><code class="text-teal-700">kbr-hse</code></div>
+              <div class="p-3 rounded-xl bg-slate-50 border"><strong>Session Key:</strong><br><code class="text-teal-700">kbr_hse_active_session</code></div>
+              <div class="p-3 rounded-xl bg-slate-50 border"><strong>Schema Version:</strong><br><code class="text-teal-700" id="sys-schema-ver">3.1</code></div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-slate-50 to-teal-50/40 rounded-2xl p-5 sm:p-6 shadow-sm border border-teal-200 md:col-span-2 space-y-3">
+            <h3 class="text-sm font-extrabold text-navy flex items-center gap-2">
+              <span>☁️</span>
+              <span data-i18n="cloudGuideTitle">دليل النشر السحابي والتحديث بدون تسجيل خروج الموظفين (Netlify + Firebase)</span>
+            </h3>
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              <button onclick="forceCloudSync()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                🔄 <span data-i18n="syncNowBtn">مزامنة فورية مع السحابة</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== GENERIC RECORD MODAL ===================== -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[110] p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-navy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold">إضافة</h3>
+        <button onclick="closeModal()" class="text-sky-200 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="modal-form" onsubmit="handleModalSubmit(event)" class="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto"></form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="flex flex-col gap-2"></div>
+
+  <script>
+    const DB_KEY = 'kbr_hse_enterprise_db_v3';
+    const SESSION_KEY = 'kbr_hse_active_session';
+    const SCHEMA_VERSION = 3;
+    const PPE_KEYS = ['gloves', 'glasses', 'helmet', 'boots', 'vest', 'ear'];
+
+    const PERM_LIST = [
+      { key: 'dashboard', ar: 'لوحة التحكم', en: 'Dashboard' },
+      { key: 'staff', ar: 'الكوادر', en: 'Staff' },
+      { key: 'equipment', ar: 'المعدات والطوارئ', en: 'Equipment' },
+      { key: 'ppe', ar: 'الـ PPE', en: 'PPE' },
+      { key: 'observations', ar: 'الملاحظات', en: 'Observations' },
+      { key: 'tbt', ar: 'التعريف و TBT', en: 'Induction & TBT' },
+      { key: 'medical', ar: 'الطبي السري', en: 'Medical Vault' },
+      { key: 'admin', ar: 'الإدارة والحسابات', en: 'Admin & Users' }
+    ];
+
+    const i18n = {
+      ar: {
+        loginTitle: 'نظام السلامة والصحة المهنية',
+        loginSubtitle: 'KBR Basra Enterprise Edition | Cloud Sync Edition',
+        usernameLabel: 'اسم المستخدم (Username)',
+        passwordLabel: 'كلمة المرور (Password)',
+        loginError: 'اسم المستخدم أو كلمة المرور غير صحيحة!',
+        loginBtn: 'تسجيل الدخول إلى النظام',
+        demoAccountsTitle: 'حسابات تجريبية جاهزة (اضغط للتعبئة السريعة):',
+        tabDashboard: 'لوحة التحكم الشاملة', tabStaff: 'إدارة الكوادر', tabEquipment: 'المعدات والطوارئ',
+        tabPpe: 'مخزون وصرف الـ PPE', tabObs: 'الملاحظات والحوادث الوشيكة', tabTbt: 'التعريف والحديث الصباحي',
+        tabMedical: 'القسم الطبي السري', tabUsers: 'إدارة الحسابات والصلاحيات', tabSettings: 'إعدادات المسؤول',
+        currentRoleLabel: 'الحساب النشط', logoutBtn: 'تسجيل الخروج',
+        kpiStaff: 'إجمالي الكوادر', unitPerson: 'موظف', kpiStretchers: 'السديات الشغالة',
+        kpiExtinguishers: 'طفايات منتهية/مستهلكة', kpiPpeAlert: 'نقص مخزون الـ PPE',
+        kpiObsOpen: 'ملاحظات مفتوحة', kpiMedConf: 'سرّي: إجازات مرضية', restrictedShort: 'مقفول بصلاحية',
+        chartEquipTitle: 'جاهزية المعدات والطوارئ', chartPpeTitle: 'حالة صرف الـ PPE للكوادر', chartObsTitle: 'الملاحظات حسب الحالة',
+        staffHeading: 'سجل الكوادر والموظفين', searchPh: 'بحث...', addBtn: 'إضافة', addEquipBtn: 'إضافة معدة',
+        filterAll: 'الكل', eqStretcher: 'السديات', eqExt: 'طفايات الحريق', eqFirstAid: 'الإسعاف وغسل العيون',
+        ppeMatrixTitle: 'جدول استلام الكوادر للـ PPE', ppeMatrixSub: 'منو استلم ومنو ما استلم — الخصم تلقائي من المخزون.',
+        filterMissingPpe: 'الناقصين فقط', ppeGloves: 'كفوف', ppeGlasses: 'نظارات', ppeHelmet: 'خوذة', ppeBoots: 'حذاء', ppeVest: 'سترة', ppeEar: 'سدادات',
+        colName: 'الاسم', colFullName: 'الاسم الكامل', colUsername: 'اسم المستخدم', colRole: 'الدور',
+        colCompany: 'الشركة', colPhone: 'الهاتف', colArea: 'الموقع', colStatus: 'الحالة', colActions: 'إجراءات',
+        colCategory: 'الفئة', colDetails: 'النوع / الحجم', colLocation: 'الموقع', colLastCheck: 'آخر فحص', colExpiry: 'الانتهاء',
+        colDate: 'التاريخ', colType: 'النوع', colDesc: 'الوصف', colAction: 'الإجراء التصحيحي',
+        colTopic: 'الموضوع', colAttendees: 'الحضور', colPresenter: 'المحاضر',
+        colExamDate: 'تاريخ الفحص', colNotes: 'ملاحظات سرية',
+        colStartDate: 'من تاريخ', colEndDate: 'إلى تاريخ', colTotalDays: 'الأيام', colApprovedBy: 'اعتماد',
+        colCanEdit: 'إضافة/تعديل', colPermissions: 'الأقسام المسموحة',
+        medConfidentialBanner: 'قسم سري خاص بالمخولين فقط (KBR Strict Medical Confidentiality).',
+        medSubFitness: 'اللياقة للعمل والوضع الصحي', medSubSick: 'سجل الإجازات المرضية',
+        usersHeading: 'إدارة الحسابات والصلاحيات (RBAC)',
+        cloudGuideTitle: 'دليل النشر السحابي والتحديث بدون تسجيل خروج الموظفين (Netlify + Firebase)',
+        syncNowBtn: 'مزامنة فورية مع السحابة'
+      },
+      en: {
+        loginTitle: 'HSE & Occupational Health System',
+        loginSubtitle: 'KBR Basra Enterprise Edition | Cloud Sync Edition',
+        usernameLabel: 'Username', passwordLabel: 'Password', loginError: 'Invalid username or password!',
+        loginBtn: 'Sign In to System', demoAccountsTitle: 'Pre-seeded demo accounts (click to auto-fill):',
+        tabDashboard: 'Dashboard', tabStaff: 'Staff Directory', tabEquipment: 'Equipment & Emergency',
+        tabPpe: 'PPE Stock & Allocation', tabObs: 'Observations & Near Miss', tabTbt: 'Induction & TBT Logs',
+        tabMedical: 'Confidential Medical', tabUsers: 'Users & Permissions', tabSettings: 'Admin Settings',
+        currentRoleLabel: 'Active User', logoutBtn: 'Sign Out',
+        kpiStaff: 'Total Staff', unitPerson: 'staff', kpiStretchers: 'Working Stretchers',
+        kpiExtinguishers: 'Used / Expired Ext.', kpiPpeAlert: 'PPE Stock Alerts',
+        kpiObsOpen: 'Open Observations', kpiMedConf: 'Confidential: Sick Leaves', restrictedShort: 'Restricted',
+        chartEquipTitle: 'Equipment Readiness', chartPpeTitle: 'PPE Distribution Status', chartObsTitle: 'Observations by Status',
+        staffHeading: 'Staff Directory', searchPh: 'Search...', addBtn: 'Add', addEquipBtn: 'Add Equipment',
+        filterAll: 'All', eqStretcher: 'Stretchers', eqExt: 'Fire Extinguishers', eqFirstAid: 'First Aid & Eyewash',
+        ppeMatrixTitle: 'PPE Distribution Matrix', ppeMatrixSub: 'Who received vs who is missing PPE — stock auto-adjusts.',
+        filterMissingPpe: 'Missing Only', ppeGloves: 'Gloves', ppeGlasses: 'Glasses', ppeHelmet: 'Helmet', ppeBoots: 'Boots', ppeVest: 'Vest', ppeEar: 'Ear Plugs',
+        colName: 'Name', colFullName: 'Full Name', colUsername: 'Username', colRole: 'Role',
+        colCompany: 'Company', colPhone: 'Phone', colArea: 'Work Area', colStatus: 'Status', colActions: 'Actions',
+        colCategory: 'Category', colDetails: 'Type / Size', colLocation: 'Location', colLastCheck: 'Last Check', colExpiry: 'Expiry',
+        colDate: 'Date', colType: 'Type', colDesc: 'Description', colAction: 'Corrective Action',
+        colTopic: 'Topic', colAttendees: 'Attendees', colPresenter: 'Presenter',
+        colExamDate: 'Exam Date', colNotes: 'Confidential Notes',
+        colStartDate: 'Start Date', colEndDate: 'End Date', colTotalDays: 'Days', colApprovedBy: 'Approved By',
+        colCanEdit: 'Can Edit', colPermissions: 'Allowed Modules',
+        medConfidentialBanner: 'Strictly locked to users with Medical permission (KBR Confidentiality).',
+        medSubFitness: 'Fitness-for-Duty & Health Status', medSubSick: 'Sick Leave Log',
+        usersHeading: 'User Accounts & Permissions (RBAC)',
+        cloudGuideTitle: 'Cloud Setup Guide & Non-Disruptive Deployment (Netlify + Firebase)',
+        syncNowBtn: 'Sync with Cloud Now'
+      }
+    };
+
+    const defaultDB = {
+      schemaVersion: SCHEMA_VERSION,
+      users: [
+        { username: 'haider', password: '1234', fullName: 'Haider Sattar (Admin)', role: 'Admin', canEdit: true, perms: { dashboard: true, staff: true, equipment: true, ppe: true, observations: true, tbt: true, medical: true, admin: true } },
+        { username: 'ali', password: '1111', fullName: 'Ali Kadhim (HSE Officer)', role: 'HSE Officer', canEdit: true, perms: { dashboard: true, staff: false, equipment: true, ppe: true, observations: true, tbt: true, medical: false, admin: false } },
+        { username: 'miqdad', password: '2222', fullName: 'Miqdad Salih (Viewer)', role: 'Viewer', canEdit: false, perms: { dashboard: true, staff: false, equipment: true, ppe: true, observations: false, tbt: false, medical: false, admin: false } }
+      ],
+      staff: [
+        { id: 'KBR-101', name: 'علي حسن كاظم', role: 'HSE Technician', company: 'KBR Basra', phone: '07701234561', area: 'DS2 Site', status: 'Active' },
+        { id: 'KBR-102', name: 'محمد جاسم رحيم', role: 'Mechanical Tech', company: 'KBR Basra', phone: '07701234562', area: 'Workshop A', status: 'Active' },
+        { id: 'KBR-103', name: 'أحمد طارق سالم', role: 'Electrician', company: 'KBR Basra', phone: '07801234563', area: 'Laydown Yard', status: 'Active' },
+        { id: 'KBR-104', name: 'مصطفى عادل عبد', role: 'Site Driver', company: 'KBR Basra', phone: '07711234564', area: 'Camp Canteen', status: 'Active' },
+        { id: 'SUB-201', name: 'سعد كريم نجم', role: 'Scaffolder', company: 'Al-Faw Contractor', phone: '07811234565', area: 'DS2 Site', status: 'On Leave' },
+        { id: 'KBR-105', name: 'كرار حميد جبار', role: 'Logistics Asst', company: 'KBR Basra', phone: '07721234566', area: 'Laydown Yard', status: 'Active' }
+      ],
+      equipment: [
+        { id: 'STR-01', category: 'Stretcher', details: 'Folding Emergency Stretcher', location: 'Clinic Corridor', status: 'Working', lastCheck: '2026-12-15', expiry: '2027-01-15' },
+        { id: 'STR-02', category: 'Stretcher', details: 'Basket Rescue Stretcher', location: 'DS2 Rig Area', status: 'Working', lastCheck: '2026-12-18', expiry: '2027-01-18' },
+        { id: 'STR-03', category: 'Stretcher', details: 'Spine Board Stretcher', location: 'Workshop A', status: 'Out of Service', lastCheck: '2026-12-10', expiry: '2026-12-25' },
+        { id: 'FE-01', category: 'Extinguisher', details: 'CO2 - 5kg', location: 'Electrical Room DS2', status: 'Ready', lastCheck: '2026-12-01', expiry: '2027-06-01' },
+        { id: 'FE-02', category: 'Extinguisher', details: 'DCP - 9kg', location: 'Workshop A', status: 'Used', lastCheck: '2026-12-20', expiry: '2027-02-01' },
+        { id: 'FE-03', category: 'Extinguisher', details: 'Foam - 9L', location: 'Camp Canteen', status: 'Expired', lastCheck: '2026-09-01', expiry: '2026-11-30' },
+        { id: 'FE-04', category: 'Extinguisher', details: 'DCP - 6kg', location: 'Laydown Yard', status: 'Ready', lastCheck: '2026-12-12', expiry: '2027-08-15' },
+        { id: 'FA-01', category: 'FirstAid', details: 'First Aid Kit (50-Person)', location: 'Main Office', status: 'Ready', lastCheck: '2026-12-20', expiry: '2027-05-01' },
+        { id: 'FA-02', category: 'FirstAid', details: 'Portable Eyewash Station', location: 'Battery Room', status: 'Needs Refill', lastCheck: '2026-12-19', expiry: '2026-12-28' }
+      ],
+      ppeStock: {
+        gloves: { total: 40, icon: '🧤', labelAr: 'كفوف', labelEn: 'Gloves' },
+        glasses: { total: 25, icon: '🥽', labelAr: 'نظارات واقية', labelEn: 'Safety Glasses' },
+        helmet: { total: 12, icon: '⛑️', labelAr: 'خوذ', labelEn: 'Helmets' },
+        boots: { total: 8, icon: '🥾', labelAr: 'أحذية سلامة', labelEn: 'Safety Boots' },
+        vest: { total: 30, icon: '🦺', labelAr: 'سترات عاكسة', labelEn: 'Hi-Vis Vests' },
+        ear: { total: 50, icon: '🎧', labelAr: 'سدادات أذن', labelEn: 'Ear Plugs' }
+      },
+      ppeAlloc: {
+        'KBR-101': { gloves: '2026-12-01', glasses: '2026-12-01', helmet: '2026-12-01', boots: '2026-12-01', vest: '2026-12-01', ear: '2026-12-01' },
+        'KBR-102': { gloves: '2026-12-05', glasses: null, helmet: '2026-12-05', boots: '2026-12-05', vest: '2026-12-05', ear: null },
+        'KBR-103': { gloves: '2026-12-10', glasses: '2026-12-10', helmet: '2026-12-10', boots: null, vest: '2026-12-10', ear: '2026-12-10' },
+        'KBR-104': { gloves: null, glasses: null, helmet: '2026-12-12', boots: '2026-12-12', vest: '2026-12-12', ear: null },
+        'SUB-201': { gloves: '2026-11-20', glasses: '2026-11-20', helmet: '2026-11-20', boots: '2026-11-20', vest: null, ear: null },
+        'KBR-105': { gloves: '2026-12-15', glasses: '2026-12-15', helmet: '2026-12-15', boots: '2026-12-15', vest: '2026-12-15', ear: '2026-12-15' }
+      },
+      observations: [
+        { id: 1, date: '2026-12-20', location: 'Workshop A', type: 'Unsafe Condition', desc: 'Eyewash water pressure low', action: 'Repair valve & flush', status: 'Open' },
+        { id: 2, date: '2026-12-21', location: 'DS2 Site', type: 'Unsafe Act', desc: 'Worker grinding without safety glasses', action: 'Stop Work Authority issued', status: 'Closed' },
+        { id: 3, date: '2026-12-22', location: 'Camp Canteen', type: 'Positive', desc: 'Clean drinking water station', action: 'Recognize catering team', status: 'Closed' },
+        { id: 4, date: '2026-12-23', location: 'Laydown Yard', type: 'Near Miss', desc: 'Unsecured pallet shifted on forklift', action: 'Restrap & re-brief driver', status: 'In Progress' }
+      ],
+      tbt: [
+        { id: 1, date: '2026-12-20', type: 'Toolbox Talk', topic: 'Heat Stress & Hydration', attendees: 24, presenter: 'Haider Sattar', location: 'DS2 Site' },
+        { id: 2, date: '2026-12-22', type: 'Induction', topic: 'New Starter HSE & Clinic Briefing', attendees: 9, presenter: 'Haider Sattar', location: 'Clinic Hall' },
+        { id: 3, date: '2026-12-23', type: 'Toolbox Talk', topic: 'Fire Extinguisher Readiness', attendees: 18, presenter: 'HSE Lead', location: 'Workshop A' }
+      ],
+      medical: [
+        { id: 'KBR-101', name: 'علي حسن كاظم', examDate: '2026-01-10', expiry: '2027-01-10', status: 'Valid', notes: 'Fit for Duty' },
+        { id: 'KBR-102', name: 'محمد جاسم رحيم', examDate: '2025-12-28', expiry: '2026-12-28', status: 'Expiring Soon', notes: 'Renewal scheduled' },
+        { id: 'SUB-201', name: 'سعد كريم نجم', examDate: '2025-07-15', expiry: '2026-07-15', status: 'Expired', notes: 'Restricted pending renewal' }
+      ],
+      sickLeaves: [
+        { id: 'KBR-104', name: 'مصطفى عادل عبد', startDate: '2026-12-22', endDate: '2026-12-25', days: 4, approvedBy: 'Site Clinic Dr.', notes: 'Medical certificate filed securely' },
+        { id: 'SUB-201', name: 'سعد كريم نجم', startDate: '2026-12-20', endDate: '2026-12-24', days: 5, approvedBy: 'HSE Manager', notes: 'Follow-up required before RTW' }
+      ]
+    };
+
+    function loadAndMigrateDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultDB));
+        const parsed = JSON.parse(raw);
+        const merged = { ...JSON.parse(JSON.stringify(defaultDB)), ...parsed };
+        if (!Array.isArray(merged.users) || merged.users.length === 0) merged.users = JSON.parse(JSON.stringify(defaultDB.users));
+        merged.schemaVersion = SCHEMA_VERSION;
+        return merged;
+      } catch {
+        return JSON.parse(JSON.stringify(defaultDB));
+      }
+    }
+
+    let state = loadAndMigrateDB();
+    let currentUser = null;
+    let currentLang = 'ar';
+    let currentTab = 'dashboard';
+    let equipFilter = 'ALL';
+    let missingPpeOnly = false;
+    let activeModal = null;
+    let editingUsername = null;
+    let charts = {};
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      if (window.pushStateToCloud) window.pushStateToCloud(state);
+      renderAll();
+    }
+
+    function hasPerm(perm) {
+      return Boolean(currentUser && currentUser.perms && currentUser.perms[perm]);
+    }
+    function canEdit() {
+      return Boolean(currentUser && currentUser.canEdit);
+    }
+
+    function quickFill(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim().toLowerCase();
+      const p = document.getElementById('login-password').value;
+      const found = state.users.find(x => x.username === u && x.password === p);
+      if (!found) {
+        document.getElementById('login-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('login-error').classList.add('hidden');
+      currentUser = found;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ username: found.username }));
+      document.getElementById('login-screen').classList.add('hidden');
+      applyUserPermissionsUI();
+      switchTab('dashboard');
+      renderAll();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function applyUserPermissionsUI() {
+      if (!currentUser) return;
+      document.getElementById('sidebar-user-name').textContent = currentUser.fullName;
+      document.getElementById('sidebar-user-role').textContent = currentUser.role;
+      document.getElementById('header-user-badge').textContent = `● ${currentUser.fullName}`;
+
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
+        const perm = btn.getAttribute('data-perm');
+        btn.classList.toggle('hidden', !hasPerm(perm));
+      });
+
+      const editable = canEdit();
+      document.querySelectorAll('.edit-only-btn, .edit-col').forEach(el => {
+        el.classList.toggle('hidden', !editable);
+      });
+
+      document.getElementById('confidential-kpi-lock').classList.toggle('hidden', hasPerm('medical'));
+      document.getElementById('confidential-kpi-content').classList.toggle('blur-locked', !hasPerm('medical'));
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isClosed = sb.classList.contains('sidebar-closed');
+      sb.classList.toggle('sidebar-closed', !isClosed);
+      sb.classList.toggle('sidebar-open', isClosed);
+      bd.classList.toggle('hidden', !isClosed);
+    }
+
+    function closeSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.add('sidebar-closed');
+      sb.classList.remove('sidebar-open');
+      bd.classList.add('hidden');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-label').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+      document.getElementById('login-lang-label').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (i18n[currentLang][k]) el.textContent = i18n[currentLang][k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang][k]) el.placeholder = i18n[currentLang][k];
+      });
+      if (currentUser) {
+        switchTab(currentTab);
+        renderAll();
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-teal-600 text-white shadow' : 'text-sky-100 hover:bg-white/10'}`;
+        if (b.getAttribute('data-perm') === 'medical') {
+          b.className = `nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-teal-600 text-white shadow' : 'text-sky-100 hover:bg-white/10'}`;
+        }
+        if (!hasPerm(b.getAttribute('data-perm'))) b.classList.add('hidden');
+      });
+
+      const headingMap = {
+        dashboard: i18n[currentLang].tabDashboard, staff: i18n[currentLang].tabStaff,
+        equipment: i18n[currentLang].tabEquipment, ppe: i18n[currentLang].tabPpe,
+        observations: i18n[currentLang].tabObs, tbt: i18n[currentLang].tabTbt,
+        medical: i18n[currentLang].tabMedical, users: i18n[currentLang].tabUsers,
+        settings: i18n[currentLang].tabSettings
+      };
+      document.getElementById('page-heading').textContent = headingMap[tab] || tab;
+      if (window.innerWidth < 1024) closeSidebar();
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'users') renderUsers();
+    }
+
+    function switchMedSubTab(sub) {
+      document.getElementById('med-panel-fitness').classList.toggle('hidden', sub !== 'fitness');
+      document.getElementById('med-panel-sick').classList.toggle('hidden', sub !== 'sick');
+      document.getElementById('med-sub-fitness').className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold ${sub === 'fitness' ? 'bg-navy text-white' : 'bg-white text-navy border border-slate-300'}`;
+      document.getElementById('med-sub-sick').className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold ${sub === 'sick' ? 'bg-navy text-white' : 'bg-white text-navy border border-slate-300'}`;
+    }
+
+    window.setCloudStatus = function(status) {
+      const badge = document.getElementById('cloud-status-badge');
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (!badge || !dot || !text) return;
+      if (status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = currentLang === 'ar' ? 'متصل بالسحابة' : 'Connected';
+      } else if (status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+        text.textContent = currentLang === 'ar' ? 'جاري المزامنة...' : 'Syncing...';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = currentLang === 'ar' ? 'وضع أوفلاين' : 'Offline Mode';
+      }
+    };
+
+    window.applyCloudState = function(remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return;
+      state = { ...JSON.parse(JSON.stringify(defaultDB)), ...remoteState, schemaVersion: SCHEMA_VERSION };
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      if (currentUser) {
+        const refreshed = state.users.find(u => u.username === currentUser.username);
+        if (refreshed) { currentUser = refreshed; applyUserPermissionsUI(); }
+      }
+      renderAll();
+    };
+
+    window.forceCloudSync = function() {
+      if (window.pushStateToCloud) window.pushStateToCloud(state, true);
+      else showToast(currentLang === 'ar' ? 'النظام يعمل حالياً بالوضع المحلي' : 'Running in local Offline mode', 'info');
+    };
+
+    function renderAll() {
+      if (!currentUser) return;
+      renderDashboard(); renderStaff(); renderEquipment(); renderPPE();
+      renderObservations(); renderTBT(); renderMedical(); renderUsers();
+      document.getElementById('sys-schema-ver').textContent = `${state.schemaVersion}.1`;
+    }
+
+    function badge(status) {
+      const m = {
+        Active: 'bg-emerald-100 text-emerald-800', Working: 'bg-emerald-100 text-emerald-800',
+        Ready: 'bg-emerald-100 text-emerald-800', Closed: 'bg-emerald-100 text-emerald-800',
+        Valid: 'bg-emerald-100 text-emerald-800', 'Expiring Soon': 'bg-amber-100 text-amber-800',
+        'In Progress': 'bg-amber-100 text-amber-800', 'Needs Refill': 'bg-amber-100 text-amber-800',
+        'On Leave': 'bg-amber-100 text-amber-800', 'Out of Service': 'bg-rose-100 text-rose-800',
+        Used: 'bg-rose-100 text-rose-800', Expired: 'bg-rose-100 text-rose-800', Open: 'bg-rose-100 text-rose-800'
+      };
+      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${m[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+    }
+
+    function getPpeIssuedCount(key) {
+      return Object.values(state.ppeAlloc).filter(rec => rec && rec[key]).length;
+    }
+
+    function renderDashboard() {
+      const stretchers = state.equipment.filter(e => e.category === 'Stretcher');
+      const workingStr = stretchers.filter(e => e.status === 'Working').length;
+      const exts = state.equipment.filter(e => e.category === 'Extinguisher');
+      const alertExt = exts.filter(e => ['Used', 'Expired', 'Needs Refill'].includes(e.status)).length;
+      const lowPpe = PPE_KEYS.filter(k => (state.ppeStock[k].total - getPpeIssuedCount(k)) <= 5).length;
+      const openObs = state.observations.filter(o => o.status === 'Open').length;
+
+      document.getElementById('kpi-staff-total').textContent = state.staff.length;
+      document.getElementById('kpi-stretchers').textContent = `${workingStr}/${stretchers.length}`;
+      document.getElementById('kpi-ext-alert').textContent = alertExt;
+      document.getElementById('kpi-ppe-low').textContent = lowPpe;
+      document.getElementById('kpi-obs-open').textContent = openObs;
+      document.getElementById('kpi-sick-leaves').textContent = hasPerm('medical') ? state.sickLeaves.length : '••';
+
+      if (charts.equip) charts.equip.destroy();
+      const readyAll = state.equipment.filter(e => ['Working', 'Ready'].includes(e.status)).length;
+      const warnAll = state.equipment.filter(e => ['Needs Refill', 'Expiring Soon'].includes(e.status)).length;
+      const badAll = state.equipment.filter(e => ['Out of Service', 'Used', 'Expired'].includes(e.status)).length;
+      charts.equip = new Chart(document.getElementById('chartEquip'), {
+        type: 'doughnut',
+        data: {
+          labels: currentLang === 'ar' ? ['جاهز/شغال', 'يحتاج صيانة', 'مستهلك/منتهي'] : ['Ready/Working', 'Needs Attention', 'Used/Expired'],
+          datasets: [{ data: [readyAll, warnAll, badAll], backgroundColor: ['#0D9488', '#f59e0b', '#e11d48'], borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+      });
+
+      if (charts.ppe) charts.ppe.destroy();
+      charts.ppe = new Chart(document.getElementById('chartPpe'), {
+        type: 'bar',
+        data: {
+          labels: PPE_KEYS.map(k => currentLang === 'ar' ? state.ppeStock[k].labelAr : state.ppeStock[k].labelEn),
+          datasets: [
+            { label: currentLang === 'ar' ? 'مصروف' : 'Issued', data: PPE_KEYS.map(k => getPpeIssuedCount(k)), backgroundColor: '#0F2942', borderRadius: 4 },
+            { label: currentLang === 'ar' ? 'متبقي' : 'Available', data: PPE_KEYS.map(k => Math.max(0, state.ppeStock[k].total - getPpeIssuedCount(k))), backgroundColor: '#0D9488', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      });
+
+      if (charts.obs) charts.obs.destroy();
+      charts.obs = new Chart(document.getElementById('chartObs'), {
+        type: 'bar',
+        data: {
+          labels: ['Open', 'In Progress', 'Closed'],
+          datasets: [{
+            data: [
+              state.observations.filter(o => o.status === 'Open').length,
+              state.observations.filter(o => o.status === 'In Progress').length,
+              state.observations.filter(o => o.status === 'Closed').length
+            ],
+            backgroundColor: ['#e11d48', '#f59e0b', '#0D9488'], borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+    }
+
+    function renderStaff() {
+      const q = (document.getElementById('search-staff').value || '').toLowerCase();
+      const editable = canEdit();
+      const rows = state.staff.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+      document.getElementById('tbody-staff').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-navy">${r.id}</td><td class="px-4 py-3 font-semibold">${r.name}</td>
+          <td class="px-4 py-3 text-slate-600">${r.role}</td><td class="px-4 py-3 text-slate-600">${r.company}</td>
+          <td class="px-4 py-3 text-slate-600" dir="ltr">${r.phone}</td><td class="px-4 py-3 text-slate-600">${r.area}</td>
+          <td class="px-4 py-3">${badge(r.status)}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="deleteItem('staff','${r.id}')" class="text-rose-500 hover:bg-rose-50 p-1 rounded">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function setEquipFilter(f) {
+      equipFilter = f;
+      document.querySelectorAll('.eq-filter-btn').forEach(b => {
+        b.className = `eq-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold ${b.getAttribute('data-eqf') === f ? 'bg-navy text-white' : 'bg-slate-100 text-slate-700'}`;
+      });
+      renderEquipment();
+    }
+
+    function renderEquipment() {
+      const editable = canEdit();
+      const str = state.equipment.filter(e => e.category === 'Stretcher');
+      const ext = state.equipment.filter(e => e.category === 'Extinguisher');
+      document.getElementById('equip-summary-cards').innerHTML = `
+        <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-[11px] font-bold text-emerald-700">${currentLang === 'ar' ? 'السديات الشغالة' : 'Working Stretchers'}</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${str.filter(e => e.status === 'Working').length} / ${str.length}</div></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-rose-200 shadow-sm"><div class="text-[11px] font-bold text-rose-700">${currentLang === 'ar' ? 'سديات عاطلة' : 'Out of Service'}</div><div class="text-2xl font-extrabold text-rose-600 mt-1">${str.filter(e => e.status !== 'Working').length}</div></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-[11px] font-bold text-emerald-700">${currentLang === 'ar' ? 'طفايات جاهزة' : 'Ready Extinguishers'}</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${ext.filter(e => e.status === 'Ready').length} / ${ext.length}</div></div>
+        <div class="bg-white p-3.5 rounded-2xl border border-rose-200 shadow-sm"><div class="text-[11px] font-bold text-rose-700">${currentLang === 'ar' ? 'طفايات مستهلكة/منتهية' : 'Used/Expired Ext.'}</div><div class="text-2xl font-extrabold text-rose-600 mt-1">${ext.filter(e => e.status !== 'Ready').length}</div></div>
+      `;
+      const rows = state.equipment.filter(e => equipFilter === 'ALL' || e.category === equipFilter);
+      document.getElementById('tbody-equipment').innerHTML = rows.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-navy">${e.id}</td><td class="px-4 py-3 text-xs font-bold text-teal-700">${e.category}</td>
+          <td class="px-4 py-3 font-medium">${e.details}</td><td class="px-4 py-3 text-slate-600">${e.location}</td>
+          <td class="px-4 py-3">${badge(e.status)}</td><td class="px-4 py-3 text-xs text-slate-600">${e.lastCheck}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${e.expiry}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="deleteItem('equipment','${e.id}')" class="text-rose-500 hover:bg-rose-50 p-1 rounded">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleMissingPpeFilter() {
+      missingPpeOnly = !missingPpeOnly;
+      const btn = document.getElementById('btn-filter-missing-ppe');
+      btn.className = `text-xs font-bold px-3 py-2 rounded-lg border transition ${missingPpeOnly ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`;
+      renderPPE();
+    }
+
+    function renderPPE() {
+      const editable = canEdit();
+      document.getElementById('ppe-stock-cards').innerHTML = PPE_KEYS.map(k => {
+        const s = state.ppeStock[k], issued = getPpeIssuedCount(k), rem = Math.max(0, s.total - issued), low = rem <= 5;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${low ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200'}">
+            <div class="flex items-center justify-between"><span class="text-xl">${s.icon}</span>${low ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">LOW</span>' : ''}</div>
+            <div class="text-xs font-bold text-navy mt-1.5">${currentLang === 'ar' ? s.labelAr : s.labelEn}</div>
+            <div class="mt-1 flex items-baseline justify-between"><span class="text-2xl font-extrabold ${low ? 'text-amber-600' : 'text-teal-600'}">${rem}</span><span class="text-[10px] text-slate-500">${issued}/${s.total}</span></div>
+            ${editable ? `<button onclick="restockPPE('${k}')" class="mt-2 w-full text-[11px] font-bold py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy">+ Restock</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      let staffList = state.staff;
+      if (missingPpeOnly) staffList = staffList.filter(emp => PPE_KEYS.some(k => !(state.ppeAlloc[emp.id] || {})[k]));
+      document.getElementById('tbody-ppe-matrix').innerHTML = staffList.map(emp => {
+        const rec = state.ppeAlloc[emp.id] || {};
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-navy">${emp.id}</td><td class="px-4 py-3 font-semibold">${emp.name}</td>
+            ${PPE_KEYS.map(k => {
+              const date = rec[k];
+              return `<td class="px-2 py-2 text-center"><button onclick="togglePpeAssign('${emp.id}','${k}')" ${editable ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${date ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} ${editable ? 'hover:opacity-80 cursor-pointer' : 'cursor-default'}">${date ? '✓' : '✗'}</button></td>`;
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function togglePpeAssign(empId, key) {
+      if (!canEdit()) return;
+      if (!state.ppeAlloc[empId]) state.ppeAlloc[empId] = {};
+      if (state.ppeAlloc[empId][key]) {
+        state.ppeAlloc[empId][key] = null;
+        showToast(currentLang === 'ar' ? 'تم استرجاع المعدة للمخزون' : 'Returned to stock', 'info');
+      } else {
+        if ((state.ppeStock[key].total - getPpeIssuedCount(key)) <= 0) {
+          showToast(currentLang === 'ar' ? 'لا يوجد رصيد كافٍ!' : 'Out of stock!', 'error');
+          return;
+        }
+        state.ppeAlloc[empId][key] = new Date().toISOString().split('T')[0];
+        showToast(currentLang === 'ar' ? 'تم الصرف والخصم من المخزون' : 'Issued & deducted', 'success');
+      }
+      saveDB();
+    }
+
+    function restockPPE(key) {
+      if (!canEdit()) return;
+      const n = parseInt(prompt(currentLang === 'ar' ? 'كم قطعة تريد إضافتها للمخزون؟' : 'Quantity to add:', '10'), 10);
+      if (!isNaN(n) && n > 0) { state.ppeStock[key].total += n; saveDB(); showToast(`+${n} added`, 'success'); }
+    }
+
+    function renderObservations() {
+      const q = (document.getElementById('search-obs').value || '').toLowerCase();
+      const editable = canEdit();
+      const rows = state.observations.filter(o => Object.values(o).some(v => String(v).toLowerCase().includes(q)));
+      document.getElementById('tbody-observations').innerHTML = rows.map(o => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600">${o.date}</td><td class="px-4 py-3 font-medium text-navy">${o.location}</td>
+          <td class="px-4 py-3 text-xs font-bold">${o.type}</td><td class="px-4 py-3 text-slate-700">${o.desc}</td><td class="px-4 py-3 text-slate-600">${o.action}</td>
+          <td class="px-4 py-3">${editable ? `<select onchange="updateObsStatus(${o.id}, this.value)" class="text-xs font-bold rounded-full px-2 py-1 border bg-white"><option ${o.status === 'Open' ? 'selected' : ''}>Open</option><option ${o.status === 'In Progress' ? 'selected' : ''}>In Progress</option><option ${o.status === 'Closed' ? 'selected' : ''}>Closed</option></select>` : badge(o.status)}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="deleteItem('observations', ${o.id})" class="text-rose-500 hover:bg-rose-50 p-1 rounded">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function updateObsStatus(id, st) {
+      if (!canEdit()) return;
+      const o = state.observations.find(x => x.id === id);
+      if (o) { o.status = st; saveDB(); showToast('Updated', 'success'); }
+    }
+
+    function renderTBT() {
+      const editable = canEdit();
+      const sum = state.tbt.reduce((a, b) => a + Number(b.attendees || 0), 0);
+      document.getElementById('tbt-total-banner').textContent = `${currentLang === 'ar' ? 'إجمالي الحضور:' : 'Total Attendees:'} ${sum}`;
+      document.getElementById('tbody-tbt').innerHTML = state.tbt.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs text-slate-600">${r.date}</td><td class="px-4 py-3"><span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700">${r.type}</span></td>
+          <td class="px-4 py-3 font-semibold text-navy">${r.topic}</td><td class="px-4 py-3 text-center font-extrabold text-steel">${r.attendees}</td>
+          <td class="px-4 py-3 text-slate-600">${r.presenter}</td><td class="px-4 py-3 text-slate-600">${r.location}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="deleteItem('tbt', ${r.id})" class="text-rose-500 hover:bg-rose-50 p-1 rounded">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMedical() {
+      if (!hasPerm('medical')) return;
+      const editable = canEdit();
+      document.getElementById('tbody-medical').innerHTML = state.medical.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-navy">${r.id}</td><td class="px-4 py-3 font-semibold">${r.name}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">${r.examDate}</td><td class="px-4 py-3 text-xs text-slate-600">${r.expiry}</td>
+          <td class="px-4 py-3">${badge(r.status)}</td><td class="px-4 py-3 text-xs text-slate-500">${r.notes}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="state.medical.splice(${i},1);saveDB();" class="text-rose-500 p-1">🗑️</button></td>
+        </tr>
+      `).join('');
+      document.getElementById('tbody-sick').innerHTML = state.sickLeaves.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-navy">${r.id}</td><td class="px-4 py-3 font-semibold">${r.name}</td>
+          <td class="px-4 py-3 text-xs">${r.startDate}</td><td class="px-4 py-3 text-xs">${r.endDate}</td>
+          <td class="px-4 py-3 text-center font-extrabold text-teal-700">${r.days}</td><td class="px-4 py-3 text-xs text-slate-600">${r.approvedBy}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${r.notes}</td>
+          <td class="px-4 py-3 text-center ${editable ? '' : 'hidden'}"><button onclick="state.sickLeaves.splice(${i},1);saveDB();" class="text-rose-500 p-1">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderUsers() {
+      if (!hasPerm('admin')) return;
+      document.getElementById('tbody-users').innerHTML = state.users.map(u => {
+        const badges = PERM_LIST.filter(p => u.perms && u.perms[p.key]).map(p =>
+          `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 m-0.5">${currentLang === 'ar' ? p.ar : p.en}</span>`
+        ).join('');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-navy">${u.fullName}</td><td class="px-4 py-3 font-mono text-xs text-slate-700">${u.username}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-600">${u.role}</td>
+            <td class="px-4 py-3 text-center">${u.canEdit ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Edit</span>' : '<span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Read-only</span>'}</td>
+            <td class="px-4 py-3">${badges}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <button onclick="openUserModal('${u.username}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 me-1">✏️ ${currentLang === 'ar' ? 'تعديل' : 'Edit'}</button>
+              ${u.username !== 'haider' ? `<button onclick="deleteUser('${u.username}')" class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">🗑️</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openUserModal(username = null) {
+      if (!hasPerm('admin')) return;
+      activeModal = 'user'; editingUsername = username;
+      const existing = username ? state.users.find(u => u.username === username) : null;
+      const cls = 'w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500';
+      const lbl = 'block text-xs font-bold text-navy mb-1';
+      const checkboxes = PERM_LIST.map(p => `<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold"><input type="checkbox" name="perm_${p.key}" ${(existing ? Boolean(existing.perms && existing.perms[p.key]) : p.key === 'dashboard') ? 'checked' : ''} class="w-4 h-4 accent-teal-600 rounded"/><span>${currentLang === 'ar' ? p.ar : p.en}</span></label>`).join('');
+      document.getElementById('modal-title').textContent = existing ? 'تعديل حساب وصلاحيات' : 'إضافة حساب موظف جديد';
+      document.getElementById('modal-form').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="${lbl}">الاسم الكامل</label><input required name="fullName" value="${existing ? existing.fullName : ''}" class="${cls}"></div><div><label class="${lbl}">الدور الوظيفي</label><input required name="role" value="${existing ? existing.role : 'HSE Staff'}" class="${cls}"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="${lbl}">اسم المستخدم</label><input required name="username" ${existing ? 'readonly' : ''} value="${existing ? existing.username : ''}" class="${cls} ${existing ? 'bg-slate-100' : ''}"></div><div><label class="${lbl}">كلمة المرور</label><input required name="password" value="${existing ? existing.password : ''}" class="${cls}"></div></div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer text-xs font-bold text-emerald-900"><input type="checkbox" name="canEdit" ${!existing || existing.canEdit ? 'checked' : ''} class="w-4 h-4 accent-emerald-600"/><span>صلاحية الإضافة والتعديل والحذف</span></label>
+        <div class="grid grid-cols-2 gap-2">${checkboxes}</div>
+        <div class="flex justify-end gap-2 pt-3 border-t"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-teal-600 text-white">Save User</button></div>
+      `;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.add('flex');
+    }
+
+    function deleteUser(username) {
+      if (!hasPerm('admin') || username === 'haider') return;
+      state.users = state.users.filter(u => u.username !== username);
+      saveDB(); showToast('تم حذف الحساب', 'info');
+    }
+
+    function deleteItem(col, id) {
+      if (!canEdit()) return;
+      state[col] = state[col].filter(r => String(r.id) !== String(id));
+      saveDB(); showToast('تم الحذف', 'info');
+    }
+
+    function openModal(type) {
+      if (!canEdit()) return;
+      activeModal = type; editingUsername = null;
+      const cls = 'w-full text-sm px-3 py-2 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500';
+      const lbl = 'block text-xs font-bold text-navy mb-1';
+      const today = new Date().toISOString().split('T')[0];
+      const forms = {
+        staff: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">ID</label><input required name="id" class="${cls}" placeholder="KBR-109"></div><div><label class="${lbl}">Full Name</label><input required name="name" class="${cls}"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Role</label><input required name="role" class="${cls}"></div><div><label class="${lbl}">Company</label><input required name="company" class="${cls}" value="KBR Basra"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Phone</label><input required name="phone" class="${cls}"></div><div><label class="${lbl}">Work Area</label><input required name="area" class="${cls}" placeholder="DS2 Site"></div></div><div><label class="${lbl}">Status</label><select name="status" class="${cls}"><option>Active</option><option>On Leave</option><option>Off Rotation</option></select></div>`,
+        equipment: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Asset ID</label><input required name="id" class="${cls}" placeholder="FE-05"></div><div><label class="${lbl}">Category</label><select name="category" class="${cls}"><option value="Stretcher">Stretcher</option><option value="Extinguisher">Extinguisher</option><option value="FirstAid">FirstAid</option></select></div></div><div><label class="${lbl}">Type / Size</label><input required name="details" class="${cls}" placeholder="DCP - 9kg"></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Location</label><input required name="location" class="${cls}"></div><div><label class="${lbl}">Status</label><select name="status" class="${cls}"><option>Working</option><option>Ready</option><option>Out of Service</option><option>Used</option><option>Expired</option><option>Needs Refill</option></select></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Last Check</label><input type="date" name="lastCheck" value="${today}" class="${cls}"></div><div><label class="${lbl}">Expiry</label><input type="date" name="expiry" value="${today}" class="${cls}"></div></div>`,
+        observations: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Date</label><input type="date" name="date" value="${today}" class="${cls}"></div><div><label class="${lbl}">Location</label><input required name="location" class="${cls}"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Type</label><select name="type" class="${cls}"><option>Unsafe Act</option><option>Unsafe Condition</option><option>Near Miss</option><option>Positive</option></select></div><div><label class="${lbl}">Status</label><select name="status" class="${cls}"><option>Open</option><option>In Progress</option><option>Closed</option></select></div></div><div><label class="${lbl}">Description</label><textarea required name="desc" rows="2" class="${cls}"></textarea></div><div><label class="${lbl}">Corrective Action</label><input required name="action" class="${cls}"></div>`,
+        tbt: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Date</label><input type="date" name="date" value="${today}" class="${cls}"></div><div><label class="${lbl}">Type</label><select name="type" class="${cls}"><option>Toolbox Talk</option><option>Induction</option></select></div></div><div><label class="${lbl}">Topic</label><input required name="topic" class="${cls}"></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Attendees</label><input type="number" min="1" required name="attendees" class="${cls}"></div><div><label class="${lbl}">Presenter</label><input required name="presenter" value="${currentUser ? currentUser.fullName : 'Haider Sattar'}" class="${cls}"></div></div><div><label class="${lbl}">Location</label><input required name="location" class="${cls}"></div>`,
+        medical: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Emp ID</label><input required name="id" class="${cls}" placeholder="KBR-101"></div><div><label class="${lbl}">Name</label><input required name="name" class="${cls}"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Exam Date</label><input type="date" name="examDate" value="${today}" class="${cls}"></div><div><label class="${lbl}">Expiry</label><input type="date" name="expiry" value="${today}" class="${cls}"></div></div><div><label class="${lbl}">Status</label><select name="status" class="${cls}"><option>Valid</option><option>Expiring Soon</option><option>Expired</option></select></div><div><label class="${lbl}">Confidential Notes</label><input name="notes" class="${cls}" placeholder="Fit for Duty"></div>`,
+        sickLeaves: `<div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Emp ID</label><input required name="id" class="${cls}" placeholder="KBR-101"></div><div><label class="${lbl}">Name</label><input required name="name" class="${cls}"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Start Date</label><input type="date" name="startDate" value="${today}" class="${cls}"></div><div><label class="${lbl}">End Date</label><input type="date" name="endDate" value="${today}" class="${cls}"></div></div><div><label class="${lbl}">Approved By</label><input required name="approvedBy" value="Site Clinic Dr." class="${cls}"></div><div><label class="${lbl}">Confidential Remark</label><input name="notes" class="${cls}"></div>`
+      };
+      document.getElementById('modal-title').textContent = `+ ${type.toUpperCase()}`;
+      document.getElementById('modal-form').innerHTML = forms[type] + `<div class="flex justify-end gap-2 pt-3 border-t"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-navy text-white">Save</button></div>`;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('modal-overlay').classList.remove('flex');
+    }
+
+    function handleModalSubmit(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (activeModal === 'user') {
+        const uname = String(fd.get('username')).trim().toLowerCase();
+        const perms = {};
+        PERM_LIST.forEach(p => { perms[p.key] = fd.get(`perm_${p.key}`) === 'on'; });
+        const userObj = { username: uname, password: String(fd.get('password')), fullName: String(fd.get('fullName')).trim(), role: String(fd.get('role')).trim(), canEdit: fd.get('canEdit') === 'on', perms };
+        if (editingUsername) {
+          const idx = state.users.findIndex(u => u.username === editingUsername);
+          if (idx > -1) state.users[idx] = userObj;
+          if (currentUser && currentUser.username === editingUsername) currentUser = userObj;
+        } else {
+          if (state.users.some(u => u.username === uname)) { showToast('اسم المستخدم موجود مسبقاً!', 'error'); return; }
+          state.users.push(userObj);
+        }
+        saveDB(); applyUserPermissionsUI(); closeModal(); showToast('تم حفظ الحساب بنجاح!', 'success'); return;
+      }
+      const obj = {};
+      fd.forEach((v, k) => obj[k] = k === 'attendees' ? Number(v) : v);
+      if (activeModal === 'observations' || activeModal === 'tbt') obj.id = Date.now();
+      if (activeModal === 'sickLeaves') obj.days = Math.max(1, Math.round((new Date(obj.endDate) - new Date(obj.startDate)) / 86400000) + 1);
+      state[activeModal].unshift(obj);
+      saveDB(); closeModal(); showToast('تم الحفظ بنجاح!', 'success');
+    }
+
+    function changeMyPassword() {
+      const p = document.getElementById('my-new-pass-input').value.trim();
+      if (p.length < 4) { showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error'); return; }
+      const u = state.users.find(x => x.username === currentUser.username);
+      if (u) { u.password = p; currentUser.password = p; saveDB(); document.getElementById('my-new-pass-input').value = ''; showToast('تم تحديث كلمة المرور', 'success'); }
+    }
+
+    function exportFullBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `KBR_HSE_Backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); showToast('Backup downloaded', 'success');
+    }
+
+    function importFullBackup(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try { state = { ...JSON.parse(JSON.stringify(defaultDB)), ...JSON.parse(e.target.result), schemaVersion: SCHEMA_VERSION }; saveDB(); showToast('Backup restored!', 'success'); }
+        catch { showToast('Invalid JSON file', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() { state = JSON.parse(JSON.stringify(defaultDB)); saveDB(); showToast('Demo data restored', 'info'); }
+
+    function exportCSV(col) {
+      const rows = state[col]; if (!rows || !rows.length) return;
+      const keys = Object.keys(rows[0]);
+      const csv = '\uFEFF' + [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `KBR_${col}_${new Date().toISOString().split('T')[0]}.csv`; a.click(); showToast('CSV exported', 'success');
+    }
+
+    function exportPpeMatrixCSV() {
+      const headers = ['ID', 'Name', ...PPE_KEYS];
+      const rows = state.staff.map(emp => { const rec = state.ppeAlloc[emp.id] || {}; return [emp.id, emp.name, ...PPE_KEYS.map(k => rec[k] || 'MISSING')].map(v => `"${v}"`).join(','); });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `KBR_PPE_Matrix_${new Date().toISOString().split('T')[0]}.csv`; a.click(); showToast('PPE Matrix exported', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container'), el = document.createElement('div');
+      el.className = `${type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-navy' : 'bg-teal-600'} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg fade-in`;
+      el.textContent = msg; c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    // Restore session automatically on page load
+    (function initSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (s && s.username) {
+          const found = state.users.find(u => u.username === s.username);
+          if (found) {
+            currentUser = found;
+            document.getElementById('login-screen').classList.add('hidden');
+            applyUserPermissionsUI();
+            switchTab('dashboard');
+            renderAll();
+          }
+        }
+      } catch {}
+    })();
+  </script>
+
+  <!-- ===================== FIREBASE REAL-TIME CLOUD SYNC MODULE (KBR-HSE) ===================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2bpfLI6uLWkEdxKiwM_htKSpWzjAzG6Y",
+      authDomain: "kbr-hse.firebaseapp.com",
+      projectId: "kbr-hse",
+      storageBucket: "kbr-hse.firebasestorage.app",
+      messagingSenderId: "954201407822",
+      appId: "1:954201407822:web:21ba5387ea79831f975e1f",
+      measurementId: "G-6PK6C0JD3H"
+    };
+
+    let isRemoteUpdate = false;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const docRef = doc(db, 'kbr_hse_enterprise', 'shared_state');
+
+      window.setCloudStatus('syncing');
+
+      onSnapshot(
+        docRef,
+        (snap) => {
+          window.setCloudStatus('connected');
+          if (snap.exists()) {
+            isRemoteUpdate = true;
+            window.applyCloudState(snap.data());
+            isRemoteUpdate = false;
+          } else {
+            window.pushStateToCloud(state);
+          }
+        },
+        (error) => {
+          console.error('Cloud sync error:', error);
+          window.setCloudStatus('offline');
+        }
+      );
+
+      window.pushStateToCloud = async function(newState, showMsg = false) {
+        if (isRemoteUpdate) return;
+        try {
+          window.setCloudStatus('syncing');
+          await setDoc(docRef, {
+            ...newState,
+            updatedAt: new Date().toISOString()
+          });
+          window.setCloudStatus('connected');
+          if (showMsg) {
+            showToast(currentLang === 'ar' ? 'تمت المزامنة مع السحابة بنجاح!' : 'Cloud sync completed!', 'success');
+          }
+        } catch (err) {
+          console.error('Push to cloud failed:', err);
+          window.setCloudStatus('offline');
+        }
+      };
+    } catch (e) {
+      console.warn('Firebase init failed:', e);
+      window.setCloudStatus('offline');
+    }
+  </script>
+</body>
+</html>

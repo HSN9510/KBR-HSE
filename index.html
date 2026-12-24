@@ -1845,6 +1845,14 @@ if (_sa) {
       console.warn('Firebase init failed:', e);
       window.setCloudStatus('offline');
     }
-  </script>
+ </script>
+  <script>
+setInterval(() => {
+  const sa = document.getElementById('sidebar-user-avatar');
+  if (sa && typeof currentUser !== 'undefined' && currentUser && currentUser.photo && !sa.querySelector('img')) {
+    sa.innerHTML = `<img src="${currentUser.photo}" class="w-full h-full object-cover rounded-full" alt="">`;
+  }
+}, 500);
+</script>
 </body>
 </html>

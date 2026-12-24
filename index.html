@@ -1046,8 +1046,7 @@
 
     function renderHeaderAvatar() {
       document.getElementById('header-avatar').innerHTML = avatarHTML(currentUser.fullName, currentUser.photo);
-      const sideAv = document.getElementById('sidebar-user-avatar'); if (sideAv) sideAv.innerHTML = avatarHTML(currentUser.fullName, currentUser.photo, 'w-8 h-8 text-xs');
-      const btn = document.getElementById('header-profile-btn');
+const sideAv = document.getElementById('sidebar-user-avatar'); if (sideAv) sideAv.innerHTML = currentUser.photo ? `<img src="${currentUser.photo}" class="w-full h-full object-cover" alt="">` : avatarHTML(currentUser.fullName, '', 'w-8 h-8 text-xs');      const btn = document.getElementById('header-profile-btn');
       btn.title = t('profileTitle');
       btn.setAttribute('aria-label', `${t('profileTitle')} - ${currentUser.fullName}`);
     }
